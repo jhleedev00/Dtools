@@ -31,7 +31,7 @@
             components = new System.ComponentModel.Container();
             gbSerialSet = new GroupBox();
             ledSerialOn = new FlowLayoutPanel();
-            this.btnSerialSetting = new Button();
+            btnSerialSetting = new Button();
             btnSerialOpen = new Button();
             cbBaudRate = new ComboBox();
             cbPort = new ComboBox();
@@ -107,7 +107,7 @@
             // gbSerialSet
             // 
             gbSerialSet.Controls.Add(ledSerialOn);
-            gbSerialSet.Controls.Add(this.btnSerialSetting);
+            gbSerialSet.Controls.Add(btnSerialSetting);
             gbSerialSet.Controls.Add(btnSerialOpen);
             gbSerialSet.Controls.Add(cbBaudRate);
             gbSerialSet.Controls.Add(cbPort);
@@ -127,12 +127,13 @@
             // 
             // btnSerialSetting
             // 
-            this.btnSerialSetting.Location = new Point(147, 57);
-            this.btnSerialSetting.Name = "btnSerialSetting";
-            this.btnSerialSetting.Size = new Size(61, 23);
-            this.btnSerialSetting.TabIndex = 2;
-            this.btnSerialSetting.Text = "Settings";
-            this.btnSerialSetting.UseVisualStyleBackColor = true;
+            btnSerialSetting.Location = new Point(147, 57);
+            btnSerialSetting.Name = "btnSerialSetting";
+            btnSerialSetting.Size = new Size(61, 23);
+            btnSerialSetting.TabIndex = 2;
+            btnSerialSetting.Text = "Settings";
+            btnSerialSetting.UseVisualStyleBackColor = true;
+            btnSerialSetting.Click += btnSerialSetting_Click;
             // 
             // btnSerialOpen
             // 
@@ -142,6 +143,7 @@
             btnSerialOpen.TabIndex = 0;
             btnSerialOpen.Text = "Open";
             btnSerialOpen.UseVisualStyleBackColor = true;
+            btnSerialOpen.Click += btnSerialOpen_Click;
             // 
             // cbBaudRate
             // 
@@ -161,6 +163,7 @@
             cbPort.Name = "cbPort";
             cbPort.Size = new Size(98, 23);
             cbPort.TabIndex = 0;
+            cbPort.SelectedIndexChanged += cbPort_SelectedIndexChanged;
             // 
             // btnSerialSet
             // 
@@ -710,6 +713,7 @@
             MaximizeBox = false;
             Name = "Form1";
             Text = "Serial / Netowork Terminal";
+            FormClosing += Form1_FormClosing;
             gbSerialSet.ResumeLayout(false);
             gbUDPSet.ResumeLayout(false);
             gbUDPSet.PerformLayout();
@@ -740,7 +744,7 @@
         private GroupBox gbTCPSet;
         private GroupBox groupBox4;
         private GroupBox groupBox5;
-        private Button button2;
+        private Button btnSerialSetting;
         private Button btnSerialOpen;
         private ComboBox cbBaudRate;
         private ComboBox cbPort;
