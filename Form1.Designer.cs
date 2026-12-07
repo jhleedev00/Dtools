@@ -37,21 +37,21 @@
             cbPort = new ComboBox();
             btnSerialSet = new RadioButton();
             gbUDPSet = new GroupBox();
+            customIpBox1 = new CustomIpBox();
             ledUdpOn = new FlowLayoutPanel();
-            button3 = new Button();
+            btnUDPConnect = new Button();
             textBox3 = new TextBox();
             textBox2 = new TextBox();
             label2 = new Label();
             label1 = new Label();
-            textBox1 = new TextBox();
             btnUDPSet = new RadioButton();
             gbTCPSet = new GroupBox();
+            customIpBox2 = new CustomIpBox();
             button8 = new Button();
             ledTcpOn = new FlowLayoutPanel();
             button4 = new Button();
             textBox4 = new TextBox();
             label3 = new Label();
-            textBox5 = new TextBox();
             btnTCPSet = new RadioButton();
             groupBox4 = new GroupBox();
             checkBox3 = new CheckBox();
@@ -180,19 +180,31 @@
             // 
             // gbUDPSet
             // 
+            gbUDPSet.Controls.Add(customIpBox1);
             gbUDPSet.Controls.Add(ledUdpOn);
-            gbUDPSet.Controls.Add(button3);
+            gbUDPSet.Controls.Add(btnUDPConnect);
             gbUDPSet.Controls.Add(textBox3);
             gbUDPSet.Controls.Add(textBox2);
             gbUDPSet.Controls.Add(label2);
             gbUDPSet.Controls.Add(label1);
-            gbUDPSet.Controls.Add(textBox1);
             gbUDPSet.Enabled = false;
             gbUDPSet.Location = new Point(238, 16);
             gbUDPSet.Name = "gbUDPSet";
             gbUDPSet.Size = new Size(254, 94);
             gbUDPSet.TabIndex = 0;
             gbUDPSet.TabStop = false;
+            // 
+            // customIpBox1
+            // 
+            customIpBox1.BackColor = Color.White;
+            customIpBox1.BorderColor = Color.Gray;
+            customIpBox1.ForeColor = Color.Black;
+            customIpBox1.Location = new Point(6, 31);
+            customIpBox1.Name = "customIpBox1";
+            customIpBox1.Padding = new Padding(4, 3, 4, 3);
+            customIpBox1.Size = new Size(142, 23);
+            customIpBox1.TabIndex = 9;
+            customIpBox1.Text = "0.0.0.0";
             // 
             // ledUdpOn
             // 
@@ -202,14 +214,15 @@
             ledUdpOn.Size = new Size(18, 17);
             ledUdpOn.TabIndex = 8;
             // 
-            // button3
+            // btnUDPConnect
             // 
-            button3.Location = new Point(178, 31);
-            button3.Name = "button3";
-            button3.Size = new Size(70, 23);
-            button3.TabIndex = 3;
-            button3.Text = "Connect";
-            button3.UseVisualStyleBackColor = true;
+            btnUDPConnect.Location = new Point(178, 31);
+            btnUDPConnect.Name = "btnUDPConnect";
+            btnUDPConnect.Size = new Size(70, 23);
+            btnUDPConnect.TabIndex = 3;
+            btnUDPConnect.Text = "Connect";
+            btnUDPConnect.UseVisualStyleBackColor = true;
+            btnUDPConnect.Click += btnUDPConnect_Click;
             // 
             // textBox3
             // 
@@ -247,15 +260,6 @@
             label1.TabIndex = 3;
             label1.Text = "TX";
             // 
-            // textBox1
-            // 
-            textBox1.Location = new Point(6, 31);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(141, 23);
-            textBox1.TabIndex = 0;
-            textBox1.Text = "0 . 0 . 0 . 0";
-            textBox1.TextAlign = HorizontalAlignment.Center;
-            // 
             // btnUDPSet
             // 
             btnUDPSet.AutoSize = true;
@@ -269,18 +273,30 @@
             // 
             // gbTCPSet
             // 
+            gbTCPSet.Controls.Add(customIpBox2);
             gbTCPSet.Controls.Add(button8);
             gbTCPSet.Controls.Add(ledTcpOn);
             gbTCPSet.Controls.Add(button4);
             gbTCPSet.Controls.Add(textBox4);
             gbTCPSet.Controls.Add(label3);
-            gbTCPSet.Controls.Add(textBox5);
             gbTCPSet.Enabled = false;
             gbTCPSet.Location = new Point(498, 16);
             gbTCPSet.Name = "gbTCPSet";
             gbTCPSet.Size = new Size(251, 94);
             gbTCPSet.TabIndex = 1;
             gbTCPSet.TabStop = false;
+            // 
+            // customIpBox2
+            // 
+            customIpBox2.BackColor = Color.White;
+            customIpBox2.BorderColor = Color.Gray;
+            customIpBox2.ForeColor = Color.Black;
+            customIpBox2.Location = new Point(6, 32);
+            customIpBox2.Name = "customIpBox2";
+            customIpBox2.Padding = new Padding(4, 3, 4, 3);
+            customIpBox2.Size = new Size(127, 23);
+            customIpBox2.TabIndex = 10;
+            customIpBox2.Text = "0.0.0.0";
             // 
             // button8
             // 
@@ -325,15 +341,6 @@
             label3.Size = new Size(29, 15);
             label3.TabIndex = 8;
             label3.Text = "Port";
-            // 
-            // textBox5
-            // 
-            textBox5.Location = new Point(6, 31);
-            textBox5.Name = "textBox5";
-            textBox5.Size = new Size(127, 23);
-            textBox5.TabIndex = 6;
-            textBox5.Text = "0 . 0 . 0 . 0";
-            textBox5.TextAlign = HorizontalAlignment.Center;
             // 
             // btnTCPSet
             // 
@@ -748,19 +755,17 @@
         private Button btnSerialOpen;
         private ComboBox cbBaudRate;
         private ComboBox cbPort;
-        private Button button3;
+        private Button btnUDPConnect;
         private TextBox textBox3;
         private TextBox textBox2;
         private Label label2;
         private Label label1;
-        private TextBox textBox1;
         private RadioButton btnSerialSet;
         private RadioButton btnUDPSet;
         private RadioButton btnTCPSet;
         private Button button4;
         private TextBox textBox4;
         private Label label3;
-        private TextBox textBox5;
         private NumericUpDown numericUpDown1;
         private RadioButton radioButton5;
         private RadioButton radioButton4;
@@ -800,5 +805,7 @@
         private RichTextBox richTextBox1;
         private Button button7;
         private Button button8;
+        private CustomIpBox customIpBox1;
+        private CustomIpBox customIpBox2;
     }
 }

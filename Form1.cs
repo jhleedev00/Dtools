@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO.Ports;
+using System.Net.Sockets;
 namespace MyDtool
 {
     public partial class Form1 : Form
@@ -127,7 +128,7 @@ namespace MyDtool
             if (serialSettingForm.ShowDialog() == DialogResult.OK)
             {
                 //OK를 눌렀다면 서브폼의 설정값을 _serialPort에 반영
-               _serialPort.DataBits = serialSettingForm.DataBits;
+                _serialPort.DataBits = serialSettingForm.DataBits;
                 _serialPort.Parity = serialSettingForm.Parity;
                 _serialPort.StopBits = serialSettingForm.StopBits;
             }
@@ -140,6 +141,11 @@ namespace MyDtool
                 _serialPort.Close();
             }
             _serialPort.Dispose();
+        }
+
+        private void btnUDPConnect_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
