@@ -37,28 +37,28 @@
             cbPort = new ComboBox();
             btnSerialSet = new RadioButton();
             gbUDPSet = new GroupBox();
-            customIpBox1 = new CustomIpBox();
+            cbUdpIp = new CustomIpBox();
             ledUdpOn = new FlowLayoutPanel();
             btnUDPConnect = new Button();
-            textBox3 = new TextBox();
-            textBox2 = new TextBox();
+            tbUdpRxPort = new TextBox();
+            tbUdpTxPort = new TextBox();
             label2 = new Label();
             label1 = new Label();
             btnUDPSet = new RadioButton();
             gbTCPSet = new GroupBox();
-            customIpBox2 = new CustomIpBox();
+            cbTcpIp = new CustomIpBox();
             button8 = new Button();
             ledTcpOn = new FlowLayoutPanel();
             button4 = new Button();
-            textBox4 = new TextBox();
+            tbTcpPort = new TextBox();
             label3 = new Label();
             btnTCPSet = new RadioButton();
             groupBox4 = new GroupBox();
             checkBox3 = new CheckBox();
             label4 = new Label();
-            button6 = new Button();
+            btnSend = new Button();
             button5 = new Button();
-            textBox6 = new TextBox();
+            tbSend = new TextBox();
             numericUpDown1 = new NumericUpDown();
             radioButton5 = new RadioButton();
             radioButton4 = new RadioButton();
@@ -74,10 +74,10 @@
             checkBox8 = new CheckBox();
             checkBox7 = new CheckBox();
             panel2 = new Panel();
-            flowLayoutPanel2 = new FlowLayoutPanel();
-            label7 = new Label();
-            flowLayoutPanel1 = new FlowLayoutPanel();
-            label6 = new Label();
+            ledRx = new FlowLayoutPanel();
+            lblRx = new Label();
+            ledTx = new FlowLayoutPanel();
+            lblTx = new Label();
             panel1 = new Panel();
             label5 = new Label();
             numericUpDown5 = new NumericUpDown();
@@ -119,6 +119,7 @@
             // 
             // ledSerialOn
             // 
+            ledSerialOn.BackColor = Color.Gray;
             ledSerialOn.BorderStyle = BorderStyle.FixedSingle;
             ledSerialOn.Location = new Point(118, 34);
             ledSerialOn.Name = "ledSerialOn";
@@ -180,11 +181,11 @@
             // 
             // gbUDPSet
             // 
-            gbUDPSet.Controls.Add(customIpBox1);
+            gbUDPSet.Controls.Add(cbUdpIp);
             gbUDPSet.Controls.Add(ledUdpOn);
             gbUDPSet.Controls.Add(btnUDPConnect);
-            gbUDPSet.Controls.Add(textBox3);
-            gbUDPSet.Controls.Add(textBox2);
+            gbUDPSet.Controls.Add(tbUdpRxPort);
+            gbUDPSet.Controls.Add(tbUdpTxPort);
             gbUDPSet.Controls.Add(label2);
             gbUDPSet.Controls.Add(label1);
             gbUDPSet.Enabled = false;
@@ -194,20 +195,21 @@
             gbUDPSet.TabIndex = 0;
             gbUDPSet.TabStop = false;
             // 
-            // customIpBox1
+            // cbUdpIp
             // 
-            customIpBox1.BackColor = Color.White;
-            customIpBox1.BorderColor = Color.Gray;
-            customIpBox1.ForeColor = Color.Black;
-            customIpBox1.Location = new Point(6, 31);
-            customIpBox1.Name = "customIpBox1";
-            customIpBox1.Padding = new Padding(4, 3, 4, 3);
-            customIpBox1.Size = new Size(142, 23);
-            customIpBox1.TabIndex = 9;
-            customIpBox1.Text = "0.0.0.0";
+            cbUdpIp.BackColor = Color.White;
+            cbUdpIp.BorderColor = Color.Gray;
+            cbUdpIp.ForeColor = Color.Black;
+            cbUdpIp.Location = new Point(6, 31);
+            cbUdpIp.Name = "cbUdpIp";
+            cbUdpIp.Padding = new Padding(4, 3, 4, 3);
+            cbUdpIp.Size = new Size(142, 23);
+            cbUdpIp.TabIndex = 9;
+            cbUdpIp.Text = "0.0.0.0";
             // 
             // ledUdpOn
             // 
+            ledUdpOn.BackColor = Color.Gray;
             ledUdpOn.BorderStyle = BorderStyle.FixedSingle;
             ledUdpOn.Location = new Point(154, 34);
             ledUdpOn.Name = "ledUdpOn";
@@ -224,32 +226,32 @@
             btnUDPConnect.UseVisualStyleBackColor = true;
             btnUDPConnect.Click += btnUDPConnect_Click;
             // 
-            // textBox3
+            // tbUdpRxPort
             // 
-            textBox3.Location = new Point(113, 63);
-            textBox3.Name = "textBox3";
-            textBox3.Size = new Size(59, 23);
-            textBox3.TabIndex = 6;
-            textBox3.Text = "20000";
-            textBox3.TextAlign = HorizontalAlignment.Center;
+            tbUdpRxPort.Location = new Point(113, 63);
+            tbUdpRxPort.Name = "tbUdpRxPort";
+            tbUdpRxPort.Size = new Size(59, 23);
+            tbUdpRxPort.TabIndex = 6;
+            tbUdpRxPort.Text = "20000";
+            tbUdpRxPort.TextAlign = HorizontalAlignment.Center;
             // 
-            // textBox2
+            // tbUdpTxPort
             // 
-            textBox2.Location = new Point(27, 62);
-            textBox2.Name = "textBox2";
-            textBox2.Size = new Size(59, 23);
-            textBox2.TabIndex = 5;
-            textBox2.Text = "20000";
-            textBox2.TextAlign = HorizontalAlignment.Center;
+            tbUdpTxPort.Location = new Point(27, 62);
+            tbUdpTxPort.Name = "tbUdpTxPort";
+            tbUdpTxPort.Size = new Size(59, 23);
+            tbUdpTxPort.TabIndex = 5;
+            tbUdpTxPort.Text = "20000";
+            tbUdpTxPort.TextAlign = HorizontalAlignment.Center;
             // 
             // label2
             // 
             label2.AutoSize = true;
             label2.Location = new Point(91, 66);
             label2.Name = "label2";
-            label2.Size = new Size(20, 15);
+            label2.Size = new Size(21, 15);
             label2.TabIndex = 4;
-            label2.Text = "TX";
+            label2.Text = "RX";
             // 
             // label1
             // 
@@ -273,11 +275,11 @@
             // 
             // gbTCPSet
             // 
-            gbTCPSet.Controls.Add(customIpBox2);
+            gbTCPSet.Controls.Add(cbTcpIp);
             gbTCPSet.Controls.Add(button8);
             gbTCPSet.Controls.Add(ledTcpOn);
             gbTCPSet.Controls.Add(button4);
-            gbTCPSet.Controls.Add(textBox4);
+            gbTCPSet.Controls.Add(tbTcpPort);
             gbTCPSet.Controls.Add(label3);
             gbTCPSet.Enabled = false;
             gbTCPSet.Location = new Point(498, 16);
@@ -286,17 +288,17 @@
             gbTCPSet.TabIndex = 1;
             gbTCPSet.TabStop = false;
             // 
-            // customIpBox2
+            // cbTcpIp
             // 
-            customIpBox2.BackColor = Color.White;
-            customIpBox2.BorderColor = Color.Gray;
-            customIpBox2.ForeColor = Color.Black;
-            customIpBox2.Location = new Point(6, 32);
-            customIpBox2.Name = "customIpBox2";
-            customIpBox2.Padding = new Padding(4, 3, 4, 3);
-            customIpBox2.Size = new Size(127, 23);
-            customIpBox2.TabIndex = 10;
-            customIpBox2.Text = "0.0.0.0";
+            cbTcpIp.BackColor = Color.White;
+            cbTcpIp.BorderColor = Color.Gray;
+            cbTcpIp.ForeColor = Color.Black;
+            cbTcpIp.Location = new Point(6, 32);
+            cbTcpIp.Name = "cbTcpIp";
+            cbTcpIp.Padding = new Padding(4, 3, 4, 3);
+            cbTcpIp.Size = new Size(127, 23);
+            cbTcpIp.TabIndex = 10;
+            cbTcpIp.Text = "0.0.0.0";
             // 
             // button8
             // 
@@ -309,6 +311,7 @@
             // 
             // ledTcpOn
             // 
+            ledTcpOn.BackColor = Color.Gray;
             ledTcpOn.BorderStyle = BorderStyle.FixedSingle;
             ledTcpOn.Location = new Point(139, 34);
             ledTcpOn.Name = "ledTcpOn";
@@ -324,14 +327,14 @@
             button4.Text = "Connect";
             button4.UseVisualStyleBackColor = true;
             // 
-            // textBox4
+            // tbTcpPort
             // 
-            textBox4.Location = new Point(41, 61);
-            textBox4.Name = "textBox4";
-            textBox4.Size = new Size(59, 23);
-            textBox4.TabIndex = 9;
-            textBox4.Text = "20000";
-            textBox4.TextAlign = HorizontalAlignment.Center;
+            tbTcpPort.Location = new Point(41, 61);
+            tbTcpPort.Name = "tbTcpPort";
+            tbTcpPort.Size = new Size(59, 23);
+            tbTcpPort.TabIndex = 9;
+            tbTcpPort.Text = "20000";
+            tbTcpPort.TextAlign = HorizontalAlignment.Center;
             // 
             // label3
             // 
@@ -357,9 +360,9 @@
             // 
             groupBox4.Controls.Add(checkBox3);
             groupBox4.Controls.Add(label4);
-            groupBox4.Controls.Add(button6);
+            groupBox4.Controls.Add(btnSend);
             groupBox4.Controls.Add(button5);
-            groupBox4.Controls.Add(textBox6);
+            groupBox4.Controls.Add(tbSend);
             groupBox4.Controls.Add(numericUpDown1);
             groupBox4.Controls.Add(radioButton5);
             groupBox4.Controls.Add(radioButton4);
@@ -391,14 +394,15 @@
             label4.TabIndex = 0;
             label4.Text = "Add to Data";
             // 
-            // button6
+            // btnSend
             // 
-            button6.Location = new Point(665, 120);
-            button6.Name = "button6";
-            button6.Size = new Size(61, 23);
-            button6.TabIndex = 7;
-            button6.Text = "Send";
-            button6.UseVisualStyleBackColor = true;
+            btnSend.Location = new Point(665, 120);
+            btnSend.Name = "btnSend";
+            btnSend.Size = new Size(61, 23);
+            btnSend.TabIndex = 7;
+            btnSend.Text = "Send";
+            btnSend.UseVisualStyleBackColor = true;
+            btnSend.Click += btnSend_Click;
             // 
             // button5
             // 
@@ -409,14 +413,14 @@
             button5.Text = "Clear";
             button5.UseVisualStyleBackColor = true;
             // 
-            // textBox6
+            // tbSend
             // 
-            textBox6.Location = new Point(6, 48);
-            textBox6.Multiline = true;
-            textBox6.Name = "textBox6";
-            textBox6.ScrollBars = ScrollBars.Vertical;
-            textBox6.Size = new Size(720, 67);
-            textBox6.TabIndex = 5;
+            tbSend.Location = new Point(6, 48);
+            tbSend.Multiline = true;
+            tbSend.Name = "tbSend";
+            tbSend.ScrollBars = ScrollBars.Vertical;
+            tbSend.Size = new Size(720, 67);
+            tbSend.TabIndex = 5;
             // 
             // numericUpDown1
             // 
@@ -564,51 +568,52 @@
             // panel2
             // 
             panel2.BorderStyle = BorderStyle.FixedSingle;
-            panel2.Controls.Add(flowLayoutPanel2);
-            panel2.Controls.Add(label7);
-            panel2.Controls.Add(flowLayoutPanel1);
-            panel2.Controls.Add(label6);
+            panel2.Controls.Add(ledRx);
+            panel2.Controls.Add(lblRx);
+            panel2.Controls.Add(ledTx);
+            panel2.Controls.Add(lblTx);
             panel2.Location = new Point(6, 68);
             panel2.Name = "panel2";
             panel2.Size = new Size(98, 25);
             panel2.TabIndex = 1;
             // 
-            // flowLayoutPanel2
+            // ledRx
             // 
-            flowLayoutPanel2.BorderStyle = BorderStyle.FixedSingle;
-            flowLayoutPanel2.Location = new Point(74, 4);
-            flowLayoutPanel2.Name = "flowLayoutPanel2";
-            flowLayoutPanel2.Size = new Size(18, 17);
-            flowLayoutPanel2.TabIndex = 6;
+            ledRx.BackColor = Color.Gray;
+            ledRx.BorderStyle = BorderStyle.FixedSingle;
+            ledRx.Location = new Point(74, 4);
+            ledRx.Name = "ledRx";
+            ledRx.Size = new Size(18, 17);
+            ledRx.TabIndex = 6;
             // 
-            // label7
+            // lblRx
             // 
-            label7.AutoSize = true;
-            label7.Font = new Font("맑은 고딕", 10F);
-            label7.Location = new Point(50, 2);
-            label7.Name = "label7";
-            label7.Size = new Size(26, 19);
-            label7.TabIndex = 5;
-            label7.Text = "RX";
+            lblRx.AutoSize = true;
+            lblRx.Font = new Font("맑은 고딕", 10F);
+            lblRx.Location = new Point(50, 2);
+            lblRx.Name = "lblRx";
+            lblRx.Size = new Size(26, 19);
+            lblRx.TabIndex = 5;
+            lblRx.Text = "RX";
             // 
-            // flowLayoutPanel1
+            // ledTx
             // 
-            flowLayoutPanel1.BackColor = SystemColors.Control;
-            flowLayoutPanel1.BorderStyle = BorderStyle.FixedSingle;
-            flowLayoutPanel1.Location = new Point(26, 4);
-            flowLayoutPanel1.Name = "flowLayoutPanel1";
-            flowLayoutPanel1.Size = new Size(18, 17);
-            flowLayoutPanel1.TabIndex = 4;
+            ledTx.BackColor = Color.Gray;
+            ledTx.BorderStyle = BorderStyle.FixedSingle;
+            ledTx.Location = new Point(26, 4);
+            ledTx.Name = "ledTx";
+            ledTx.Size = new Size(18, 17);
+            ledTx.TabIndex = 4;
             // 
-            // label6
+            // lblTx
             // 
-            label6.AutoSize = true;
-            label6.Font = new Font("맑은 고딕", 10F);
-            label6.Location = new Point(4, 2);
-            label6.Name = "label6";
-            label6.Size = new Size(24, 19);
-            label6.TabIndex = 3;
-            label6.Text = "TX";
+            lblTx.AutoSize = true;
+            lblTx.Font = new Font("맑은 고딕", 10F);
+            lblTx.Location = new Point(4, 2);
+            lblTx.Name = "lblTx";
+            lblTx.Size = new Size(24, 19);
+            lblTx.TabIndex = 3;
+            lblTx.Text = "TX";
             // 
             // panel1
             // 
@@ -756,15 +761,15 @@
         private ComboBox cbBaudRate;
         private ComboBox cbPort;
         private Button btnUDPConnect;
-        private TextBox textBox3;
-        private TextBox textBox2;
+        private TextBox tbUdpRxPort;
+        private TextBox tbUdpTxPort;
         private Label label2;
         private Label label1;
         private RadioButton btnSerialSet;
         private RadioButton btnUDPSet;
         private RadioButton btnTCPSet;
         private Button button4;
-        private TextBox textBox4;
+        private TextBox tbTcpPort;
         private Label label3;
         private NumericUpDown numericUpDown1;
         private RadioButton radioButton5;
@@ -773,9 +778,9 @@
         private CheckBox checkBox1;
         private CheckBox checkBox3;
         private Label label4;
-        private Button button6;
+        private Button btnSend;
         private Button button5;
-        private TextBox textBox6;
+        private TextBox tbSend;
         private ContextMenuStrip contextMenuStrip1;
         private Panel panel2;
         private Panel panel1;
@@ -787,11 +792,11 @@
         private NumericUpDown numericUpDown5;
         private NumericUpDown numericUpDown4;
         private CheckBox checkBox6;
-        private Label label6;
+        private Label lblTx;
         private Panel panel3;
-        private FlowLayoutPanel flowLayoutPanel2;
-        private Label label7;
-        private FlowLayoutPanel flowLayoutPanel1;
+        private FlowLayoutPanel ledRx;
+        private Label lblRx;
+        private FlowLayoutPanel ledTx;
         private OpenFileDialog openFileDialog1;
         private FlowLayoutPanel flowLayoutPanel4;
         private FlowLayoutPanel ledSerialOn;
@@ -805,7 +810,7 @@
         private RichTextBox richTextBox1;
         private Button button7;
         private Button button8;
-        private CustomIpBox customIpBox1;
-        private CustomIpBox customIpBox2;
+        private CustomIpBox cbUdpIp;
+        private CustomIpBox cbTcpIp;
     }
 }

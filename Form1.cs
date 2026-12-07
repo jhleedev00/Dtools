@@ -1,12 +1,32 @@
+using Microsoft.VisualBasic.Logging;
 using System.ComponentModel;
 using System.IO.Ports;
+using System.Net;
 using System.Net.Sockets;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
+using System.Text;
 namespace MyDtool
 {
     public partial class Form1 : Form
     {
 
         private SerialPort _serialPort = new SerialPort();//_(언더바) 클래스 맨 위에있는 전역변수라는 뜻
+
+        private UdpClient _udpTxCli;
+        private UdpClient _udpRxCli;
+        readonly IPAddress _udpLocalAddress = IPAddress.Any;
+        private IPAddress _udpTargetAddress = IPAddress.Parse("0.0.0.0");
+        private int _txport = 20000;
+        private int _rxport = 20000;
+
+        private IPAddress _tcpAddress = IPAddress.Parse("124.0.0.1");
+        private int _tcpPort = 20000;
+
+        private System.Windows.Forms.Timer _txLedTimer = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer _rxLedTimer = new System.Windows.Forms.Timer();
+
 
         public Form1()
         {
@@ -21,6 +41,12 @@ namespace MyDtool
             _serialPort.DataBits = 8;
             _serialPort.Parity = Parity.None;
             _serialPort.StopBits = StopBits.One;
+
+            _txLedTimer.Interval = 10;
+            _txLedTimer.Tick += TxLedTimer_Tick;
+
+            _rxLedTimer.Interval = 200;
+            _rxLedTimer.Tick += RxLedTimer_Tick;
         }
 
         private void RefreshPortList()
@@ -36,6 +62,7 @@ namespace MyDtool
 
         private void CloseSerialPort()
         {
+            _serialPort.DataReceived -= SerialPort_DataReceived;
             if (_serialPort.IsOpen)
             {
                 _serialPort.Close();
@@ -45,6 +72,27 @@ namespace MyDtool
             cbPort.Enabled = true;
             cbBaudRate.Enabled = true;
             btnSerialSetting.Enabled = true;
+            SetTxRxLabelColor(false);
+        }
+
+        private void CloseUdp()
+        {
+            if (_udpTxCli != null)
+            {
+                _udpTxCli.Close();
+                _udpTxCli = null;
+            }
+            if (_udpRxCli != null)
+            {
+                _udpRxCli.Close();
+                _udpRxCli = null;
+            }
+            ledUdpOn.BackColor = btnUDPSet.Checked ? Color.Red : Color.Gray;
+            btnUDPConnect.Text = "Connect";
+            cbUdpIp.Enabled = true;
+            tbUdpTxPort.Enabled = true;
+            tbUdpRxPort.Enabled = true;
+            SetTxRxLabelColor(false);
         }
 
         private void cbPort_SelectedIndexChanged(object sender, EventArgs e)
@@ -69,6 +117,11 @@ namespace MyDtool
 
         private void btnUDPSet_CheckedChanged(object sender, EventArgs e)
         {
+            if (!btnUDPSet.Checked && (_udpTxCli != null || _udpRxCli != null))
+            {
+                CloseUdp();
+            }
+
             gbUDPSet.Enabled = btnUDPSet.Checked;
             ledUdpOn.BackColor = btnUDPSet.Checked ? Color.Red : Color.Gray;
         }
@@ -103,12 +156,15 @@ namespace MyDtool
                 }
                 try
                 {
+                    _serialPort.DataReceived -= SerialPort_DataReceived;
+                    _serialPort.DataReceived += SerialPort_DataReceived;
                     _serialPort.Open();
                     ledSerialOn.BackColor = Color.Green;
                     btnSerialOpen.Text = "Close";
                     cbPort.Enabled = false;
                     cbBaudRate.Enabled = false;
                     btnSerialSetting.Enabled = false;
+                    SetTxRxLabelColor(true);
                 }
                 catch (Exception ex)
                 {
@@ -136,16 +192,217 @@ namespace MyDtool
 
         private void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_serialPort.IsOpen)
-            {
-                _serialPort.Close();
-            }
+            _txLedTimer.Stop();
+            _txLedTimer.Dispose();
+            _rxLedTimer.Stop();
+            _rxLedTimer.Dispose();
+
+            CloseSerialPort();
             _serialPort.Dispose();
+            CloseUdp();
         }
 
         private void btnUDPConnect_Click(object sender, EventArgs e)
         {
+            if (_udpTxCli != null || _udpRxCli != null)
+            {
+                CloseUdp();
+                return;
+            }
 
+            IPAddress targetAddress;
+            if (!IPAddress.TryParse(cbUdpIp.Text, out targetAddress))
+            {
+                MessageBox.Show("유효한 대상 IP 주소를 입력하세요.");
+                return;
+            }
+
+            int txPort = _txport;
+            if (!targetAddress.Equals(IPAddress.Any))
+            {
+                if (!int.TryParse(tbUdpTxPort.Text, out txPort) || txPort < 1 || txPort > 65535)
+                {
+                    MessageBox.Show("유효한 TX 포트를 입력하세요. (1~65535)");
+                    return;
+                }
+            }
+
+            int rxPort;
+            if (!int.TryParse(tbUdpRxPort.Text, out rxPort) || rxPort < 1 || rxPort > 65535)
+            {
+                MessageBox.Show("유효한 RX 포트를 입력하세요. (1~65535)");
+                return;
+            }
+
+            try
+            {
+                _udpTargetAddress = targetAddress;
+                _txport = txPort;
+                _rxport = rxPort;
+
+                if (!targetAddress.Equals(IPAddress.Any))
+                {
+                    _udpTxCli = new UdpClient();
+                    _udpTxCli.Connect(_udpTargetAddress, _txport);
+                }
+
+                _udpRxCli = new UdpClient(new IPEndPoint(_udpLocalAddress, _rxport));
+                StartUdpReceive();
+
+                ledUdpOn.BackColor = Color.Green;
+                btnUDPConnect.Text = "Close";
+                cbUdpIp.Enabled = false;
+                tbUdpTxPort.Enabled = false;
+                tbUdpRxPort.Enabled = false;
+                lblTx.ForeColor = _udpTxCli != null ? Color.Red : SystemColors.ControlText;
+                lblRx.ForeColor = _udpRxCli != null ? Color.Blue : SystemColors.ControlText;
+            }
+            catch (Exception ex)
+            {
+                CloseUdp();
+                MessageBox.Show("UDP 연결 오류: " + ex.Message);
+            }
+        }
+
+        private void StartUdpReceive()
+        {
+            if (_udpRxCli == null) return;
+
+            _udpRxCli.BeginReceive(OnUdpReceived, _udpRxCli);
+        }
+
+        private void OnUdpReceived(IAsyncResult ar)
+        {
+            UdpClient cli = ar.AsyncState as UdpClient;
+            if (cli == null) return;
+
+            try
+            {
+                IPEndPoint remoteEP = new IPEndPoint(IPAddress.Any, 0);
+                byte[] data = cli.EndReceive(ar, ref remoteEP);
+                if (_udpRxCli != cli) return;
+
+                string msg = Encoding.UTF8.GetString(data);
+                string log = "[RX] " + msg + Environment.NewLine;
+
+                if (!IsDisposed && IsHandleCreated)
+                {
+                    BeginInvoke(new Action(delegate
+                    {
+                        TriggerRxLed();
+                        AppendLog(log, Color.Blue);
+                    }));
+                }
+
+                cli.BeginReceive(OnUdpReceived, cli);
+            }
+            catch (ObjectDisposedException)
+            {
+                // CloseUdp()로 소켓을 닫았을 때 정상 종료
+            }
+            catch (SocketException)
+            {
+                // 소켓 종료/오류 시 수신 루프 종료
+            }
+        }
+
+        private void btnSend_Click(object sender, EventArgs e)
+        {
+            if (_udpTxCli == null)// || 통신 연결확인)
+            {
+                MessageBox.Show("통신 연결 확인");
+                return;
+            }
+            try
+            {
+                string text = tbSend.Text;
+                byte[] sendByte = Encoding.UTF8.GetBytes(text);
+                string log = "[TX] " + text + Environment.NewLine;
+
+                _udpTxCli.Send(sendByte, sendByte.Length);
+                TriggerTxLed();
+                AppendLog(log, Color.Red);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("UDP 송신 오류: " + ex.Message);
+            }
+        }
+
+        private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
+        {
+            if (!_serialPort.IsOpen) return;
+
+            try
+            {
+                int count = _serialPort.BytesToRead;
+                if (count <= 0) return;
+
+                byte[] buffer = new byte[count];
+                int read = _serialPort.Read(buffer, 0, count);
+                if (read <= 0) return;
+
+                string msg = Encoding.UTF8.GetString(buffer, 0, read);
+                string log = "[RX] " + msg + Environment.NewLine;
+
+                if (!IsDisposed && IsHandleCreated)
+                {
+                    BeginInvoke(new Action(delegate
+                    {
+                        TriggerRxLed();
+                        AppendLog(log, Color.Blue);
+                    }));
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
+                // 포트 닫히는 시점과 겹칠 때 무시
+            }
+        }
+
+        private void TriggerTxLed()
+        {
+            ledTx.BackColor = Color.Green;
+            _txLedTimer.Stop();
+            _txLedTimer.Start();
+        }
+
+        private void TriggerRxLed()
+        {
+            ledRx.BackColor = Color.Green;
+            _rxLedTimer.Stop();
+            _rxLedTimer.Start();
+        }
+
+        private void TxLedTimer_Tick(object sender, EventArgs e)
+        {
+            _txLedTimer.Stop();
+            ledTx.BackColor = Color.Gray;
+        }
+
+        private void RxLedTimer_Tick(object sender, EventArgs e)
+        {
+            _rxLedTimer.Stop();
+            ledRx.BackColor = Color.Gray;
+        }
+
+        private void SetTxRxLabelColor(bool active)
+        {
+            lblTx.ForeColor = active ? Color.Red : SystemColors.ControlText;
+            lblRx.ForeColor = active ? Color.Blue : SystemColors.ControlText;
+        }
+
+        private void AppendLog(string log, Color color)
+        {
+            richTextBox1.SelectionStart = richTextBox1.TextLength;
+            richTextBox1.SelectionLength = 0;
+            richTextBox1.SelectionColor = color;
+            richTextBox1.AppendText(log);
+            richTextBox1.SelectionColor = richTextBox1.ForeColor;
+            richTextBox1.ScrollToCaret();
         }
     }
 }
