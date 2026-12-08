@@ -316,12 +316,16 @@ namespace MyDtool
             try
             {
                 string text = tbSend.Text;
-                byte[] sendByte = Encoding.UTF8.GetBytes(text);
-                string log = "[TX] " + text + Environment.NewLine;
+                if(cbAscii.Checked)
+                {
+                    byte[] sendByte = Encoding.ASCII.GetBytes(text);
+                    text += chkAppendCrLf.Checked ? "\r\n" : "";
+                    string log = "[TX] " + text + Environment.NewLine;
+                    _udpTxCli.Send(sendByte, sendByte.Length);
+                    TriggerTxLed();
+                    AppendLog(log, Color.Red);
+                }
 
-                _udpTxCli.Send(sendByte, sendByte.Length);
-                TriggerTxLed();
-                AppendLog(log, Color.Red);
             }
             catch (Exception ex)
             {
@@ -403,6 +407,17 @@ namespace MyDtool
             richTextBox1.AppendText(log);
             richTextBox1.SelectionColor = richTextBox1.ForeColor;
             richTextBox1.ScrollToCaret();
+        }
+        private void cbAscii_CheckedChanged(object sender, EventArgs e)
+        {
+            chkAppendCrLf.Enabled = cbAscii.Checked;
+        }
+        private void AutoSend_CheckedChanged(object sender, EventArgs e)
+        {
+            bool autoSend = cbAutoSend.Checked;
+            rbAutoReceived.Enabled = autoSend;
+            rbAutoEvery.Enabled = autoSend;
+            nEvery.Enabled = autoSend && rbAutoEvery.Checked;
         }
     }
 }

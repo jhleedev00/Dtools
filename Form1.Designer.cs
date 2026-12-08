@@ -54,16 +54,16 @@
             label3 = new Label();
             btnTCPSet = new RadioButton();
             groupBox4 = new GroupBox();
-            checkBox3 = new CheckBox();
+            chkAppendCrLf = new CheckBox();
             label4 = new Label();
             btnSend = new Button();
             button5 = new Button();
             tbSend = new TextBox();
-            numericUpDown1 = new NumericUpDown();
-            radioButton5 = new RadioButton();
-            radioButton4 = new RadioButton();
-            checkBox2 = new CheckBox();
-            checkBox1 = new CheckBox();
+            nEvery = new NumericUpDown();
+            rbAutoEvery = new RadioButton();
+            rbAutoReceived = new RadioButton();
+            cbAutoSend = new CheckBox();
+            cbAscii = new CheckBox();
             groupBox5 = new GroupBox();
             richTextBox1 = new RichTextBox();
             panel3 = new Panel();
@@ -93,7 +93,7 @@
             gbUDPSet.SuspendLayout();
             gbTCPSet.SuspendLayout();
             groupBox4.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nEvery).BeginInit();
             groupBox5.SuspendLayout();
             panel3.SuspendLayout();
             panel2.SuspendLayout();
@@ -358,16 +358,16 @@
             // 
             // groupBox4
             // 
-            groupBox4.Controls.Add(checkBox3);
+            groupBox4.Controls.Add(chkAppendCrLf);
             groupBox4.Controls.Add(label4);
             groupBox4.Controls.Add(btnSend);
             groupBox4.Controls.Add(button5);
             groupBox4.Controls.Add(tbSend);
-            groupBox4.Controls.Add(numericUpDown1);
-            groupBox4.Controls.Add(radioButton5);
-            groupBox4.Controls.Add(radioButton4);
-            groupBox4.Controls.Add(checkBox2);
-            groupBox4.Controls.Add(checkBox1);
+            groupBox4.Controls.Add(nEvery);
+            groupBox4.Controls.Add(rbAutoEvery);
+            groupBox4.Controls.Add(rbAutoReceived);
+            groupBox4.Controls.Add(cbAutoSend);
+            groupBox4.Controls.Add(cbAscii);
             groupBox4.Location = new Point(17, 112);
             groupBox4.Name = "groupBox4";
             groupBox4.Size = new Size(732, 149);
@@ -375,15 +375,16 @@
             groupBox4.TabStop = false;
             groupBox4.Text = "Send";
             // 
-            // checkBox3
+            // chkAppendCrLf
             // 
-            checkBox3.AutoSize = true;
-            checkBox3.Location = new Point(88, 123);
-            checkBox3.Name = "checkBox3";
-            checkBox3.Size = new Size(110, 19);
-            checkBox3.TabIndex = 8;
-            checkBox3.Text = "CR/LF(0x0D0A)";
-            checkBox3.UseVisualStyleBackColor = true;
+            chkAppendCrLf.AutoSize = true;
+            chkAppendCrLf.Enabled = false;
+            chkAppendCrLf.Location = new Point(88, 123);
+            chkAppendCrLf.Name = "chkAppendCrLf";
+            chkAppendCrLf.Size = new Size(110, 19);
+            chkAppendCrLf.TabIndex = 8;
+            chkAppendCrLf.Text = "CR/LF(0x0D0A)";
+            chkAppendCrLf.UseVisualStyleBackColor = true;
             // 
             // label4
             // 
@@ -422,54 +423,60 @@
             tbSend.Size = new Size(720, 67);
             tbSend.TabIndex = 5;
             // 
-            // numericUpDown1
+            // nEvery
             // 
-            numericUpDown1.Location = new Point(391, 23);
-            numericUpDown1.Name = "numericUpDown1";
-            numericUpDown1.Size = new Size(62, 23);
-            numericUpDown1.TabIndex = 4;
+            nEvery.Enabled = false;
+            nEvery.Location = new Point(391, 23);
+            nEvery.Name = "nEvery";
+            nEvery.Size = new Size(62, 23);
+            nEvery.TabIndex = 4;
             // 
-            // radioButton5
+            // rbAutoEvery
             // 
-            radioButton5.AutoSize = true;
-            radioButton5.Location = new Point(290, 23);
-            radioButton5.Name = "radioButton5";
-            radioButton5.Size = new Size(78, 19);
-            radioButton5.TabIndex = 3;
-            radioButton5.TabStop = true;
-            radioButton5.Text = "Every(sec)";
-            radioButton5.UseVisualStyleBackColor = true;
+            rbAutoEvery.AutoSize = true;
+            rbAutoEvery.Enabled = false;
+            rbAutoEvery.Location = new Point(290, 23);
+            rbAutoEvery.Name = "rbAutoEvery";
+            rbAutoEvery.Size = new Size(78, 19);
+            rbAutoEvery.TabIndex = 3;
+            rbAutoEvery.TabStop = true;
+            rbAutoEvery.Text = "Every(sec)";
+            rbAutoEvery.UseVisualStyleBackColor = true;
+            rbAutoEvery.CheckedChanged += AutoSend_CheckedChanged;
             // 
-            // radioButton4
+            // rbAutoReceived
             // 
-            radioButton4.AutoSize = true;
-            radioButton4.Location = new Point(188, 23);
-            radioButton4.Name = "radioButton4";
-            radioButton4.Size = new Size(72, 19);
-            radioButton4.TabIndex = 2;
-            radioButton4.TabStop = true;
-            radioButton4.Text = "Received";
-            radioButton4.UseVisualStyleBackColor = true;
+            rbAutoReceived.AutoSize = true;
+            rbAutoReceived.Enabled = false;
+            rbAutoReceived.Location = new Point(188, 23);
+            rbAutoReceived.Name = "rbAutoReceived";
+            rbAutoReceived.Size = new Size(72, 19);
+            rbAutoReceived.TabIndex = 2;
+            rbAutoReceived.TabStop = true;
+            rbAutoReceived.Text = "Received";
+            rbAutoReceived.UseVisualStyleBackColor = true;
             // 
-            // checkBox2
+            // cbAutoSend
             // 
-            checkBox2.AutoSize = true;
-            checkBox2.Location = new Point(99, 23);
-            checkBox2.Name = "checkBox2";
-            checkBox2.Size = new Size(83, 19);
-            checkBox2.TabIndex = 1;
-            checkBox2.Text = "Auto Send";
-            checkBox2.UseVisualStyleBackColor = true;
+            cbAutoSend.AutoSize = true;
+            cbAutoSend.Location = new Point(99, 23);
+            cbAutoSend.Name = "cbAutoSend";
+            cbAutoSend.Size = new Size(83, 19);
+            cbAutoSend.TabIndex = 1;
+            cbAutoSend.Text = "Auto Send";
+            cbAutoSend.UseVisualStyleBackColor = true;
+            cbAutoSend.CheckedChanged += AutoSend_CheckedChanged;
             // 
-            // checkBox1
+            // cbAscii
             // 
-            checkBox1.AutoSize = true;
-            checkBox1.Location = new Point(9, 23);
-            checkBox1.Name = "checkBox1";
-            checkBox1.Size = new Size(51, 19);
-            checkBox1.TabIndex = 0;
-            checkBox1.Text = "Ascii";
-            checkBox1.UseVisualStyleBackColor = true;
+            cbAscii.AutoSize = true;
+            cbAscii.Location = new Point(9, 23);
+            cbAscii.Name = "cbAscii";
+            cbAscii.Size = new Size(51, 19);
+            cbAscii.TabIndex = 0;
+            cbAscii.Text = "Ascii";
+            cbAscii.UseVisualStyleBackColor = true;
+            cbAscii.CheckedChanged += cbAscii_CheckedChanged;
             // 
             // groupBox5
             // 
@@ -488,6 +495,7 @@
             // 
             richTextBox1.Location = new Point(6, 96);
             richTextBox1.Name = "richTextBox1";
+            richTextBox1.ReadOnly = true;
             richTextBox1.Size = new Size(720, 236);
             richTextBox1.TabIndex = 2;
             richTextBox1.Text = "";
@@ -733,7 +741,7 @@
             gbTCPSet.PerformLayout();
             groupBox4.ResumeLayout(false);
             groupBox4.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)numericUpDown1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nEvery).EndInit();
             groupBox5.ResumeLayout(false);
             panel3.ResumeLayout(false);
             panel3.PerformLayout();
@@ -771,12 +779,12 @@
         private Button button4;
         private TextBox tbTcpPort;
         private Label label3;
-        private NumericUpDown numericUpDown1;
-        private RadioButton radioButton5;
-        private RadioButton radioButton4;
-        private CheckBox checkBox2;
-        private CheckBox checkBox1;
-        private CheckBox checkBox3;
+        private NumericUpDown nEvery;
+        private RadioButton rbAutoEvery;
+        private RadioButton rbAutoReceived;
+        private CheckBox cbAutoSend;
+        private CheckBox cbAscii;
+        private CheckBox chkAppendCrLf;
         private Label label4;
         private Button btnSend;
         private Button button5;
