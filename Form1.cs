@@ -27,10 +27,16 @@ namespace MyDtool
         private System.Windows.Forms.Timer _txLedTimer = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer _rxLedTimer = new System.Windows.Forms.Timer();
 
+        private System.Windows.Forms.Timer _autoSendTimer = new System.Windows.Forms.Timer();
+        private readonly Encoding _commEncoding;
+
 
         public Form1()
         {
             InitializeComponent();
+
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            _commEncoding = Encoding.GetEncoding(949);
 
             RefreshPortList();
 
@@ -47,6 +53,9 @@ namespace MyDtool
 
             _rxLedTimer.Interval = 200;
             _rxLedTimer.Tick += RxLedTimer_Tick;
+
+            _autoSendTimer.Interval = 1*1000;//sec
+            _autoSendTimer.Tick += AutoSendTimer_Tick;
         }
 
         private void RefreshPortList()
@@ -196,6 +205,8 @@ namespace MyDtool
             _txLedTimer.Dispose();
             _rxLedTimer.Stop();
             _rxLedTimer.Dispose();
+            _autoSendTimer.Stop();
+            _autoSendTimer.Dispose();
 
             CloseSerialPort();
             _serialPort.Dispose();
@@ -252,8 +263,8 @@ namespace MyDtool
                 ledUdpOn.BackColor = Color.Green;
                 btnUDPConnect.Text = "Close";
                 cbUdpIp.Enabled = false;
-                tbUdpTxPort.Enabled = false;
-                tbUdpRxPort.Enabled = false;
+                //tbUdpTxPort.Enabled = false;
+                //tbUdpRxPort.Enabled = false;
                 lblTx.ForeColor = _udpTxCli != null ? Color.Red : SystemColors.ControlText;
                 lblRx.ForeColor = _udpRxCli != null ? Color.Blue : SystemColors.ControlText;
             }
@@ -282,17 +293,7 @@ namespace MyDtool
                 byte[] data = cli.EndReceive(ar, ref remoteEP);
                 if (_udpRxCli != cli) return;
 
-                string msg = Encoding.UTF8.GetString(data);
-                string log = "[RX] " + msg + Environment.NewLine;
-
-                if (!IsDisposed && IsHandleCreated)
-                {
-                    BeginInvoke(new Action(delegate
-                    {
-                        TriggerRxLed();
-                        AppendLog(log, Color.Blue);
-                    }));
-                }
+                ProcessReceivedData(data, data.Length);
 
                 cli.BeginReceive(OnUdpReceived, cli);
             }
@@ -306,33 +307,6 @@ namespace MyDtool
             }
         }
 
-        private void btnSend_Click(object sender, EventArgs e)
-        {
-            if (_udpTxCli == null)// || 통신 연결확인)
-            {
-                MessageBox.Show("통신 연결 확인");
-                return;
-            }
-            try
-            {
-                string text = tbSend.Text;
-                if(cbAscii.Checked)
-                {
-                    byte[] sendByte = Encoding.ASCII.GetBytes(text);
-                    text += chkAppendCrLf.Checked ? "\r\n" : "";
-                    string log = "[TX] " + text + Environment.NewLine;
-                    _udpTxCli.Send(sendByte, sendByte.Length);
-                    TriggerTxLed();
-                    AppendLog(log, Color.Red);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("UDP 송신 오류: " + ex.Message);
-            }
-        }
-
         private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
         {
             if (!_serialPort.IsOpen) return;
@@ -342,21 +316,11 @@ namespace MyDtool
                 int count = _serialPort.BytesToRead;
                 if (count <= 0) return;
 
-                byte[] buffer = new byte[count];
-                int read = _serialPort.Read(buffer, 0, count);
+                byte[] data = new byte[count];
+                int read = _serialPort.Read(data, 0, count);
                 if (read <= 0) return;
 
-                string msg = Encoding.UTF8.GetString(buffer, 0, read);
-                string log = "[RX] " + msg + Environment.NewLine;
-
-                if (!IsDisposed && IsHandleCreated)
-                {
-                    BeginInvoke(new Action(delegate
-                    {
-                        TriggerRxLed();
-                        AppendLog(log, Color.Blue);
-                    }));
-                }
+                ProcessReceivedData(data, read);
             }
             catch (ObjectDisposedException)
             {
@@ -364,6 +328,115 @@ namespace MyDtool
             catch (InvalidOperationException)
             {
                 // 포트 닫히는 시점과 겹칠 때 무시
+            }
+        }
+
+        private void ProcessReceivedData(byte[] data, int length)
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action<byte[], int>(ProcessReceivedData), data, length);
+                return;
+            }
+
+            TriggerRxLed();
+
+            string log = BuildLogMessage("RX", data, length);
+            if (!checkBox7.Checked) // Pause
+            {
+                AppendLog(log, Color.Blue);
+            }
+
+            // TODO: Save Log 체크 시 파일 저장
+            // TODO: Auto Send (Received) 처리
+        }
+
+        private void ProcessSentData(byte[] data, int length)
+        {
+            TriggerTxLed();
+
+            string log = BuildLogMessage("TX", data, length);
+            if (!checkBox7.Checked) // Pause
+            {
+                AppendLog(log, Color.Red);
+            }
+
+            // TODO: Save Log 체크 시 파일 저장
+        }
+
+        private string BuildLogMessage(string tag, byte[] data, int length)
+        {
+            StringBuilder sb = new StringBuilder();
+
+            if (checkBox9.Checked) // Time Tag
+            {
+                sb.Append('[').Append(DateTime.Now.ToString("HH:mm:ss.fff")).Append("] ");
+            }
+
+            if (checkBox10.Checked) // TX/RX Tag
+            {
+                sb.Append('[').Append(tag).Append("] ");
+            }
+
+            string body = checkBox8.Checked // Ascii
+                ? _commEncoding.GetString(data, 0, length).Replace("\0", "")
+                : BitConverter.ToString(data, 0, length).Replace("-", " ");
+
+            sb.Append(body).AppendLine();
+            return sb.ToString();
+        }
+
+        private void btnSend_Click(object sender, EventArgs e)
+        {
+            if (_udpTxCli == null)// || 통신 연결확인)
+            {
+                _autoSendTimer.Stop();
+                MessageBox.Show("통신 연결 확인");
+                return;
+            }
+            try
+            {
+                string text = tbSend.Text;
+                byte[] sendByte;
+                //ascii선택 유뮤 확인
+                if (cbAscii.Checked)
+                {
+                    if (chkAppendCrLf.Checked)
+                    {
+                        text += "\r\n";
+                    }
+                    text += "\0";
+                    sendByte = _commEncoding.GetBytes(text);
+                }
+                else
+                {
+                    string hex = text.Replace(" ", "");
+                    int byteCount = hex.Length / 2;
+
+                    sendByte = new byte[byteCount];
+                    for (int i = 0; i < byteCount; i++)
+                    {
+                        sendByte[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
+                    }
+                }
+                //실제 send log부분 출력
+                if (sendByte.Length > 0)
+                {
+                    _udpTxCli.Send(sendByte, sendByte.Length);
+                    ProcessSentData(sendByte, sendByte.Length);
+                }
+
+                if (cbAutoSend.Checked && rbAutoEvery.Checked && !_autoSendTimer.Enabled && nEvery.Value > 0)
+                {
+                    _autoSendTimer.Interval = (int)nEvery.Value * 1000;
+                    _autoSendTimer.Start();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("UDP 송신 오류: " + ex.Message);
             }
         }
 
@@ -393,6 +466,11 @@ namespace MyDtool
             ledRx.BackColor = Color.Gray;
         }
 
+        private void AutoSendTimer_Tick(object sender, EventArgs e)
+        {
+            btnSend_Click(sender, e);
+        }
+
         private void SetTxRxLabelColor(bool active)
         {
             lblTx.ForeColor = active ? Color.Red : SystemColors.ControlText;
@@ -418,6 +496,11 @@ namespace MyDtool
             rbAutoReceived.Enabled = autoSend;
             rbAutoEvery.Enabled = autoSend;
             nEvery.Enabled = autoSend && rbAutoEvery.Checked;
+
+            if (!(autoSend && rbAutoEvery.Checked))
+            {
+                _autoSendTimer.Stop();
+            }
         }
     }
 }

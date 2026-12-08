@@ -430,6 +430,7 @@
             nEvery.Name = "nEvery";
             nEvery.Size = new Size(62, 23);
             nEvery.TabIndex = 4;
+            nEvery.Value = new decimal(new int[] { 2, 0, 0, 0 });
             // 
             // rbAutoEvery
             // 
@@ -536,6 +537,8 @@
             // checkBox10
             // 
             checkBox10.AutoSize = true;
+            checkBox10.Checked = true;
+            checkBox10.CheckState = CheckState.Checked;
             checkBox10.Location = new Point(289, 3);
             checkBox10.Name = "checkBox10";
             checkBox10.Size = new Size(81, 19);
@@ -655,6 +658,7 @@
             numericUpDown5.Name = "numericUpDown5";
             numericUpDown5.Size = new Size(48, 23);
             numericUpDown5.TabIndex = 14;
+            numericUpDown5.Value = new decimal(new int[] { 3, 0, 0, 0 });
             // 
             // numericUpDown4
             // 
@@ -662,6 +666,7 @@
             numericUpDown4.Name = "numericUpDown4";
             numericUpDown4.Size = new Size(48, 23);
             numericUpDown4.TabIndex = 14;
+            numericUpDown4.Value = new decimal(new int[] { 8, 0, 0, 0 });
             // 
             // checkBox6
             // 
@@ -679,6 +684,7 @@
             numericUpDown3.Name = "numericUpDown3";
             numericUpDown3.Size = new Size(48, 23);
             numericUpDown3.TabIndex = 12;
+            numericUpDown3.Value = new decimal(new int[] { 8, 0, 0, 0 });
             // 
             // checkBox5
             // 
@@ -696,6 +702,7 @@
             numericUpDown2.Name = "numericUpDown2";
             numericUpDown2.Size = new Size(48, 23);
             numericUpDown2.TabIndex = 10;
+            numericUpDown2.Value = new decimal(new int[] { 11, 0, 0, 0 });
             // 
             // checkBox4
             // 
