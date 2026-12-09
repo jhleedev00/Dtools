@@ -50,9 +50,9 @@ namespace MyDtool
                     Text = "0"
                 };
 
-                tb.KeyPress += (s, e) => OnBoxKeyPress(index, e);
-                tb.KeyDown += (s, e) => OnBoxKeyDown(index, e);
-                tb.TextChanged += (s, e) => OnBoxTextChanged(index);
+                tb.KeyPress += (s, e) => Box_KeyPress(index, e);
+                tb.KeyDown += (s, e) => Box_KeyDown(index, e);
+                tb.TextChanged += (s, e) => Box_TextChanged(index);
                 tb.Enter += (s, e) => tb.SelectAll();
 
                 _boxes[i] = tb;
@@ -92,7 +92,7 @@ namespace MyDtool
             LayoutBoxes();
         }
         // 1. 숫자만 허용 & '.' 입력 시 다음 칸 이동
-        private void OnBoxKeyPress(int index, KeyPressEventArgs e)
+        private void Box_KeyPress(int index, KeyPressEventArgs e)
         {
             if (e.KeyChar == '.')
             {
@@ -113,7 +113,7 @@ namespace MyDtool
         }
 
         // 2. 방향키 이동, 백스페이스 역이동, Ctrl+V IP 통째로 붙여넣기
-        private void OnBoxKeyDown(int index, KeyEventArgs e)
+        private void Box_KeyDown(int index, KeyEventArgs e)
         {
             var current = _boxes[index];
 
@@ -146,7 +146,7 @@ namespace MyDtool
         }
 
         // 3. 255 초과 보정 & 3자리 입력 시 자동 다음 칸 이동
-        private void OnBoxTextChanged(int index)
+        private void Box_TextChanged(int index)
         {
             var current = _boxes[index];
             if (string.IsNullOrEmpty(current.Text)) return;

@@ -12,17 +12,21 @@ namespace MyDtool
     public partial class Form1 : Form
     {
 
-        private SerialPort _serialPort = new SerialPort();//_(언더바) 클래스 맨 위에있는 전역변수라는 뜻
+        private SerialPort _serialPort = new SerialPort();// _(언더바)는 클래스 내부에서 사용하는 private 인스턴스 필드를 의미
 
-        private UdpClient _udpTxCli;
-        private UdpClient _udpRxCli;
-        readonly IPAddress _udpLocalAddress = IPAddress.Any;
+        private UdpClient _udpTxClient;
+        private UdpClient _udpRxClient;
+        private readonly IPAddress _udpLocalAddress = IPAddress.Any;
         private IPAddress _udpTargetAddress = IPAddress.Parse("0.0.0.0");
-        private int _txport = 20000;
-        private int _rxport = 20000;
+        private int _txPort = 20000;
+        private int _rxPort = 20000;
 
         private IPAddress _tcpAddress = IPAddress.Parse("124.0.0.1");
         private int _tcpPort = 20000;
+        private TcpListener _tcpServer;
+        private readonly object _tcpLock = new object();
+        private readonly List<TcpClient> _tcpClients = new List<TcpClient>();
+        private volatile bool _isTcpListening;
 
         private System.Windows.Forms.Timer _txLedTimer = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer _rxLedTimer = new System.Windows.Forms.Timer();
@@ -54,7 +58,7 @@ namespace MyDtool
             _rxLedTimer.Interval = 200;
             _rxLedTimer.Tick += RxLedTimer_Tick;
 
-            _autoSendTimer.Interval = 1*1000;//sec
+            _autoSendTimer.Interval = 1 * 1000;//sec
             _autoSendTimer.Tick += AutoSendTimer_Tick;
         }
 
@@ -86,18 +90,18 @@ namespace MyDtool
 
         private void CloseUdp()
         {
-            if (_udpTxCli != null)
+            if (_udpTxClient != null)
             {
-                _udpTxCli.Close();
-                _udpTxCli = null;
+                _udpTxClient.Close();
+                _udpTxClient = null;
             }
-            if (_udpRxCli != null)
+            if (_udpRxClient != null)
             {
-                _udpRxCli.Close();
-                _udpRxCli = null;
+                _udpRxClient.Close();
+                _udpRxClient = null;
             }
-            ledUdpOn.BackColor = btnUDPSet.Checked ? Color.Red : Color.Gray;
-            btnUDPConnect.Text = "Connect";
+            ledUdpOn.BackColor = btnUdpSet.Checked ? Color.Red : Color.Gray;
+            btnUdpConnect.Text = "Connect";
             cbUdpIp.Enabled = true;
             tbUdpTxPort.Enabled = true;
             tbUdpRxPort.Enabled = true;
@@ -124,22 +128,107 @@ namespace MyDtool
 
         }
 
-        private void btnUDPSet_CheckedChanged(object sender, EventArgs e)
+        private void btnUdpSet_CheckedChanged(object sender, EventArgs e)
         {
-            if (!btnUDPSet.Checked && (_udpTxCli != null || _udpRxCli != null))
+            if (!btnUdpSet.Checked && (_udpTxClient != null || _udpRxClient != null))
             {
                 CloseUdp();
             }
 
-            gbUDPSet.Enabled = btnUDPSet.Checked;
-            ledUdpOn.BackColor = btnUDPSet.Checked ? Color.Red : Color.Gray;
+            gbUdpSet.Enabled = btnUdpSet.Checked;
+            ledUdpOn.BackColor = btnUdpSet.Checked ? Color.Red : Color.Gray;
         }
 
-        private void btnTCPSet_CheckedChanged(object sender, EventArgs e)
+        private void btnTcpSet_CheckedChanged(object sender, EventArgs e)
         {
-            gbTCPSet.Enabled = btnTCPSet.Checked;
-            ledTcpOn.BackColor = btnTCPSet.Checked ? Color.Red : Color.Gray;
+            if (!btnTcpSet.Checked && _isTcpListening)
+            {
+                CloseTcpServer();
+            }
 
+            gbTcpSet.Enabled = btnTcpSet.Checked;
+            ledTcpOn.BackColor = btnTcpSet.Checked ? Color.Red : Color.Gray;
+
+        }
+
+        private void CloseTcpServer()
+        {
+            _isTcpListening = false;
+            if (_tcpServer != null)
+            {
+                _tcpServer.Stop();
+                _tcpServer = null;
+            }
+
+            List<TcpClient> clientsToClose;
+            lock (_tcpLock)
+            {
+                clientsToClose = new List<TcpClient>(_tcpClients);
+                _tcpClients.Clear();
+            }
+
+            foreach (TcpClient client in clientsToClose)
+            {
+                try
+                {
+                    client.Close();
+                }
+                catch
+                {
+                }
+            }
+
+            ledTcpOn.BackColor = btnTcpSet.Checked ? Color.Red : Color.Gray;
+            SetTxRxLabelColor(false);
+            btnTcpListen.Text = "Listen";
+            tbTcpPort.Enabled = true;
+        }
+
+        private void CloseTcpClient(TcpClient client)
+        {
+            if (client == null) return;
+
+            lock (_tcpLock)
+            {
+                _tcpClients.Remove(client);
+            }
+
+            try
+            {
+                client.Close();
+            }
+            catch
+            {
+            }
+
+            UpdateTcpConnectionUi();
+        }
+
+        private void UpdateTcpConnectionUi()
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(UpdateTcpConnectionUi));
+                return;
+            }
+
+            if (!_isTcpListening)
+            {
+                ledTcpOn.BackColor = btnTcpSet.Checked ? Color.Red : Color.Gray;
+                SetTxRxLabelColor(false);
+                return;
+            }
+
+            bool hasClient;
+            lock (_tcpLock)
+            {
+                hasClient = _tcpClients.Count > 0;
+            }
+
+            ledTcpOn.BackColor = hasClient ? Color.Green : Color.Yellow;
+            SetTxRxLabelColor(hasClient);
         }
 
         private void btnSerialOpen_Click(object sender, EventArgs e)
@@ -211,11 +300,12 @@ namespace MyDtool
             CloseSerialPort();
             _serialPort.Dispose();
             CloseUdp();
+            CloseTcpServer();
         }
 
-        private void btnUDPConnect_Click(object sender, EventArgs e)
+        private void btnUdpConnect_Click(object sender, EventArgs e)
         {
-            if (_udpTxCli != null || _udpRxCli != null)
+            if (_udpTxClient != null || _udpRxClient != null)
             {
                 CloseUdp();
                 return;
@@ -228,7 +318,7 @@ namespace MyDtool
                 return;
             }
 
-            int txPort = _txport;
+            int txPort = _txPort;
             if (!targetAddress.Equals(IPAddress.Any))
             {
                 if (!int.TryParse(tbUdpTxPort.Text, out txPort) || txPort < 1 || txPort > 65535)
@@ -248,25 +338,25 @@ namespace MyDtool
             try
             {
                 _udpTargetAddress = targetAddress;
-                _txport = txPort;
-                _rxport = rxPort;
+                _txPort = txPort;
+                _rxPort = rxPort;
 
                 if (!targetAddress.Equals(IPAddress.Any))
                 {
-                    _udpTxCli = new UdpClient();
-                    _udpTxCli.Connect(_udpTargetAddress, _txport);
+                    _udpTxClient = new UdpClient();
+                    _udpTxClient.Connect(_udpTargetAddress, _txPort);
                 }
 
-                _udpRxCli = new UdpClient(new IPEndPoint(_udpLocalAddress, _rxport));
+                _udpRxClient = new UdpClient(new IPEndPoint(_udpLocalAddress, _rxPort));
                 StartUdpReceive();
 
                 ledUdpOn.BackColor = Color.Green;
-                btnUDPConnect.Text = "Close";
+                btnUdpConnect.Text = "Close";
                 cbUdpIp.Enabled = false;
                 //tbUdpTxPort.Enabled = false;
                 //tbUdpRxPort.Enabled = false;
-                lblTx.ForeColor = _udpTxCli != null ? Color.Red : SystemColors.ControlText;
-                lblRx.ForeColor = _udpRxCli != null ? Color.Blue : SystemColors.ControlText;
+                lblTx.ForeColor = _udpTxClient != null ? Color.Red : SystemColors.ControlText;
+                lblRx.ForeColor = _udpRxClient != null ? Color.Blue : SystemColors.ControlText;
             }
             catch (Exception ex)
             {
@@ -277,9 +367,9 @@ namespace MyDtool
 
         private void StartUdpReceive()
         {
-            if (_udpRxCli == null) return;
+            if (_udpRxClient == null) return;
 
-            _udpRxCli.BeginReceive(OnUdpReceived, _udpRxCli);
+            _udpRxClient.BeginReceive(OnUdpReceived, _udpRxClient);
         }
 
         private void OnUdpReceived(IAsyncResult ar)
@@ -291,7 +381,7 @@ namespace MyDtool
             {
                 IPEndPoint remoteEP = new IPEndPoint(IPAddress.Any, 0);
                 byte[] data = cli.EndReceive(ar, ref remoteEP);
-                if (_udpRxCli != cli) return;
+                if (_udpRxClient != cli) return;
 
                 ProcessReceivedData(data, data.Length);
 
@@ -344,7 +434,7 @@ namespace MyDtool
             TriggerRxLed();
 
             string log = BuildLogMessage("RX", data, length);
-            if (!checkBox7.Checked) // Pause
+            if (!chkPause.Checked) // Pause
             {
                 AppendLog(log, Color.Blue);
             }
@@ -358,7 +448,7 @@ namespace MyDtool
             TriggerTxLed();
 
             string log = BuildLogMessage("TX", data, length);
-            if (!checkBox7.Checked) // Pause
+            if (!chkPause.Checked) // Pause
             {
                 AppendLog(log, Color.Red);
             }
@@ -370,17 +460,17 @@ namespace MyDtool
         {
             StringBuilder sb = new StringBuilder();
 
-            if (checkBox9.Checked) // Time Tag
+            if (chkTimeTag.Checked) // Time Tag
             {
                 sb.Append('[').Append(DateTime.Now.ToString("HH:mm:ss.fff")).Append("] ");
             }
 
-            if (checkBox10.Checked) // TX/RX Tag
+            if (chkTxRxTag.Checked) // TX/RX Tag
             {
                 sb.Append('[').Append(tag).Append("] ");
             }
 
-            string body = checkBox8.Checked // Ascii
+            string body = chkLogAscii.Checked // Ascii
                 ? _commEncoding.GetString(data, 0, length).Replace("\0", "")
                 : BitConverter.ToString(data, 0, length).Replace("-", " ");
 
@@ -390,7 +480,12 @@ namespace MyDtool
 
         private void btnSend_Click(object sender, EventArgs e)
         {
-            if (_udpTxCli == null)// || 통신 연결확인)
+            SendData();
+        }
+
+        private void SendData()
+        {
+            if (_udpTxClient == null)// || 통신 연결확인)
             {
                 _autoSendTimer.Stop();
                 MessageBox.Show("통신 연결 확인");
@@ -401,7 +496,7 @@ namespace MyDtool
                 string text = tbSend.Text;
                 byte[] sendByte;
                 //ascii선택 유뮤 확인
-                if (cbAscii.Checked)
+                if (chkSendAscii.Checked)
                 {
                     if (chkAppendCrLf.Checked)
                     {
@@ -424,11 +519,11 @@ namespace MyDtool
                 //실제 send log부분 출력
                 if (sendByte.Length > 0)
                 {
-                    _udpTxCli.Send(sendByte, sendByte.Length);
+                    _udpTxClient.Send(sendByte, sendByte.Length);
                     ProcessSentData(sendByte, sendByte.Length);
                 }
 
-                if (cbAutoSend.Checked && rbAutoEvery.Checked && !_autoSendTimer.Enabled && nEvery.Value > 0)
+                if (chkAutoSend.Checked && rbAutoEvery.Checked && !_autoSendTimer.Enabled && nEvery.Value > 0)
                 {
                     _autoSendTimer.Interval = (int)nEvery.Value * 1000;
                     _autoSendTimer.Start();
@@ -468,7 +563,7 @@ namespace MyDtool
 
         private void AutoSendTimer_Tick(object sender, EventArgs e)
         {
-            btnSend_Click(sender, e);
+            SendData();
         }
 
         private void SetTxRxLabelColor(bool active)
@@ -479,20 +574,20 @@ namespace MyDtool
 
         private void AppendLog(string log, Color color)
         {
-            richTextBox1.SelectionStart = richTextBox1.TextLength;
-            richTextBox1.SelectionLength = 0;
-            richTextBox1.SelectionColor = color;
-            richTextBox1.AppendText(log);
-            richTextBox1.SelectionColor = richTextBox1.ForeColor;
-            richTextBox1.ScrollToCaret();
+            rtbLog.SelectionStart = rtbLog.TextLength;
+            rtbLog.SelectionLength = 0;
+            rtbLog.SelectionColor = color;
+            rtbLog.AppendText(log);
+            rtbLog.SelectionColor = rtbLog.ForeColor;
+            rtbLog.ScrollToCaret();
         }
-        private void cbAscii_CheckedChanged(object sender, EventArgs e)
+        private void chkSendAscii_CheckedChanged(object sender, EventArgs e)
         {
-            chkAppendCrLf.Enabled = cbAscii.Checked;
+            chkAppendCrLf.Enabled = chkSendAscii.Checked;
         }
-        private void AutoSend_CheckedChanged(object sender, EventArgs e)
+        private void chkAutoSend_CheckedChanged(object sender, EventArgs e)
         {
-            bool autoSend = cbAutoSend.Checked;
+            bool autoSend = chkAutoSend.Checked;
             rbAutoReceived.Enabled = autoSend;
             rbAutoEvery.Enabled = autoSend;
             nEvery.Enabled = autoSend && rbAutoEvery.Checked;
@@ -501,6 +596,122 @@ namespace MyDtool
             {
                 _autoSendTimer.Stop();
             }
+        }
+
+        private void btnTcpListen_Click(object sender, EventArgs e)
+        {
+            if (_isTcpListening)
+            {
+                CloseTcpServer();
+                return;
+            }
+
+            int port;
+            if (!int.TryParse(tbTcpPort.Text, out port) || port < 1 || port > 65535)
+            {
+                MessageBox.Show("TCP 포트는 1~65535 사이의 숫자여야 합니다.");
+                return;
+            }
+
+            try
+            {
+                IPAddress localAddr = IPAddress.Any; // 모든 클라이언트에서 수신
+                TcpListener server = new TcpListener(localAddr, port);
+                server.Start();
+
+                _tcpServer = server;
+                _isTcpListening = true;
+                ledTcpOn.BackColor = Color.Yellow;
+                btnTcpListen.Text = "Listen Stop";
+
+                StartTcpAccept(server);
+            }
+            catch (Exception ex)
+            {
+                CloseTcpServer();
+                MessageBox.Show("TCP Listen 오류: " + ex.Message);
+            }
+        }
+
+        private void StartTcpAccept(TcpListener server)
+        {
+            if (!_isTcpListening || _tcpServer != server) return;
+
+            server.BeginAcceptTcpClient(OnTcpAccepted, server);
+        }
+
+        private void OnTcpAccepted(IAsyncResult ar)
+        {
+            TcpListener server = ar.AsyncState as TcpListener;
+            if (server == null || !_isTcpListening || _tcpServer != server) return;
+
+            try
+            {
+                TcpClient client = server.EndAcceptTcpClient(ar);
+                if (!_isTcpListening || _tcpServer != server)
+                {
+                    client.Close();
+                    return;
+                }
+
+                lock (_tcpLock)
+                {
+                    _tcpClients.Add(client);
+                }
+
+                UpdateTcpConnectionUi();
+                NetworkStream stream = client.GetStream();
+                byte[] buffer = new byte[4096];
+                StartTcpRead(server, client, stream, buffer);
+
+                StartTcpAccept(server);
+            }
+            catch (ObjectDisposedException)
+            {
+                // CloseTcpServer()로 리스너를 중지했을 때 정상 종료
+            }
+            catch (SocketException)
+            {
+                // 소켓 종료/오류 시 수신 대기 종료
+            }
+            catch (InvalidOperationException)
+            {
+                // 리스너가 중지된 상태일 때 무시
+            }
+        }
+
+        private void StartTcpRead(TcpListener server, TcpClient client, NetworkStream stream, byte[] buffer)
+        {
+            stream.BeginRead(buffer, 0, buffer.Length, ar =>
+            {
+                try
+                {
+                    int read = stream.EndRead(ar);
+                    if (read <= 0 || !_isTcpListening || _tcpServer != server)
+                    {
+                        CloseTcpClient(client);
+                        return;
+                    }
+
+                    byte[] data = new byte[read];
+                    Buffer.BlockCopy(buffer, 0, data, 0, read);
+                    ProcessReceivedData(data, read);
+
+                    StartTcpRead(server, client, stream, buffer);
+                }
+                catch (ObjectDisposedException)
+                {
+                    CloseTcpClient(client);
+                }
+                catch (IOException)
+                {
+                    CloseTcpClient(client);
+                }
+                catch (SocketException)
+                {
+                    CloseTcpClient(client);
+                }
+            }, null);
         }
     }
 }

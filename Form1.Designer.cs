@@ -36,23 +36,23 @@
             cbBaudRate = new ComboBox();
             cbPort = new ComboBox();
             btnSerialSet = new RadioButton();
-            gbUDPSet = new GroupBox();
+            gbUdpSet = new GroupBox();
             cbUdpIp = new CustomIpBox();
             ledUdpOn = new FlowLayoutPanel();
-            btnUDPConnect = new Button();
+            btnUdpConnect = new Button();
             tbUdpRxPort = new TextBox();
             tbUdpTxPort = new TextBox();
             label2 = new Label();
             label1 = new Label();
-            btnUDPSet = new RadioButton();
-            gbTCPSet = new GroupBox();
+            btnUdpSet = new RadioButton();
+            gbTcpSet = new GroupBox();
             cbTcpIp = new CustomIpBox();
-            button8 = new Button();
+            btnTcpListen = new Button();
             ledTcpOn = new FlowLayoutPanel();
-            button4 = new Button();
+            btnTcpConnect = new Button();
             tbTcpPort = new TextBox();
             label3 = new Label();
-            btnTCPSet = new RadioButton();
+            btnTcpSet = new RadioButton();
             groupBox4 = new GroupBox();
             chkAppendCrLf = new CheckBox();
             label4 = new Label();
@@ -62,17 +62,17 @@
             nEvery = new NumericUpDown();
             rbAutoEvery = new RadioButton();
             rbAutoReceived = new RadioButton();
-            cbAutoSend = new CheckBox();
-            cbAscii = new CheckBox();
+            chkAutoSend = new CheckBox();
+            chkSendAscii = new CheckBox();
             groupBox5 = new GroupBox();
-            richTextBox1 = new RichTextBox();
+            rtbLog = new RichTextBox();
             panel3 = new Panel();
             button7 = new Button();
             checkBox11 = new CheckBox();
-            checkBox10 = new CheckBox();
-            checkBox9 = new CheckBox();
-            checkBox8 = new CheckBox();
-            checkBox7 = new CheckBox();
+            chkTxRxTag = new CheckBox();
+            chkTimeTag = new CheckBox();
+            chkLogAscii = new CheckBox();
+            chkPause = new CheckBox();
             panel2 = new Panel();
             ledRx = new FlowLayoutPanel();
             lblRx = new Label();
@@ -90,8 +90,8 @@
             contextMenuStrip1 = new ContextMenuStrip(components);
             openFileDialog1 = new OpenFileDialog();
             gbSerialSet.SuspendLayout();
-            gbUDPSet.SuspendLayout();
-            gbTCPSet.SuspendLayout();
+            gbUdpSet.SuspendLayout();
+            gbTcpSet.SuspendLayout();
             groupBox4.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)nEvery).BeginInit();
             groupBox5.SuspendLayout();
@@ -179,21 +179,21 @@
             btnSerialSet.UseVisualStyleBackColor = true;
             btnSerialSet.CheckedChanged += btnSerialSet_CheckedChanged;
             // 
-            // gbUDPSet
+            // gbUdpSet
             // 
-            gbUDPSet.Controls.Add(cbUdpIp);
-            gbUDPSet.Controls.Add(ledUdpOn);
-            gbUDPSet.Controls.Add(btnUDPConnect);
-            gbUDPSet.Controls.Add(tbUdpRxPort);
-            gbUDPSet.Controls.Add(tbUdpTxPort);
-            gbUDPSet.Controls.Add(label2);
-            gbUDPSet.Controls.Add(label1);
-            gbUDPSet.Enabled = false;
-            gbUDPSet.Location = new Point(238, 16);
-            gbUDPSet.Name = "gbUDPSet";
-            gbUDPSet.Size = new Size(254, 94);
-            gbUDPSet.TabIndex = 0;
-            gbUDPSet.TabStop = false;
+            gbUdpSet.Controls.Add(cbUdpIp);
+            gbUdpSet.Controls.Add(ledUdpOn);
+            gbUdpSet.Controls.Add(btnUdpConnect);
+            gbUdpSet.Controls.Add(tbUdpRxPort);
+            gbUdpSet.Controls.Add(tbUdpTxPort);
+            gbUdpSet.Controls.Add(label2);
+            gbUdpSet.Controls.Add(label1);
+            gbUdpSet.Enabled = false;
+            gbUdpSet.Location = new Point(238, 16);
+            gbUdpSet.Name = "gbUdpSet";
+            gbUdpSet.Size = new Size(254, 94);
+            gbUdpSet.TabIndex = 0;
+            gbUdpSet.TabStop = false;
             // 
             // cbUdpIp
             // 
@@ -216,15 +216,15 @@
             ledUdpOn.Size = new Size(18, 17);
             ledUdpOn.TabIndex = 8;
             // 
-            // btnUDPConnect
+            // btnUdpConnect
             // 
-            btnUDPConnect.Location = new Point(178, 31);
-            btnUDPConnect.Name = "btnUDPConnect";
-            btnUDPConnect.Size = new Size(70, 23);
-            btnUDPConnect.TabIndex = 3;
-            btnUDPConnect.Text = "Connect";
-            btnUDPConnect.UseVisualStyleBackColor = true;
-            btnUDPConnect.Click += btnUDPConnect_Click;
+            btnUdpConnect.Location = new Point(178, 31);
+            btnUdpConnect.Name = "btnUdpConnect";
+            btnUdpConnect.Size = new Size(70, 23);
+            btnUdpConnect.TabIndex = 3;
+            btnUdpConnect.Text = "Connect";
+            btnUdpConnect.UseVisualStyleBackColor = true;
+            btnUdpConnect.Click += btnUdpConnect_Click;
             // 
             // tbUdpRxPort
             // 
@@ -262,31 +262,31 @@
             label1.TabIndex = 3;
             label1.Text = "TX";
             // 
-            // btnUDPSet
+            // btnUdpSet
             // 
-            btnUDPSet.AutoSize = true;
-            btnUDPSet.Location = new Point(244, 2);
-            btnUDPSet.Name = "btnUDPSet";
-            btnUDPSet.Size = new Size(49, 19);
-            btnUDPSet.TabIndex = 3;
-            btnUDPSet.Text = "UDP";
-            btnUDPSet.UseVisualStyleBackColor = true;
-            btnUDPSet.CheckedChanged += btnUDPSet_CheckedChanged;
+            btnUdpSet.AutoSize = true;
+            btnUdpSet.Location = new Point(244, 2);
+            btnUdpSet.Name = "btnUdpSet";
+            btnUdpSet.Size = new Size(49, 19);
+            btnUdpSet.TabIndex = 3;
+            btnUdpSet.Text = "UDP";
+            btnUdpSet.UseVisualStyleBackColor = true;
+            btnUdpSet.CheckedChanged += btnUdpSet_CheckedChanged;
             // 
-            // gbTCPSet
+            // gbTcpSet
             // 
-            gbTCPSet.Controls.Add(cbTcpIp);
-            gbTCPSet.Controls.Add(button8);
-            gbTCPSet.Controls.Add(ledTcpOn);
-            gbTCPSet.Controls.Add(button4);
-            gbTCPSet.Controls.Add(tbTcpPort);
-            gbTCPSet.Controls.Add(label3);
-            gbTCPSet.Enabled = false;
-            gbTCPSet.Location = new Point(498, 16);
-            gbTCPSet.Name = "gbTCPSet";
-            gbTCPSet.Size = new Size(251, 94);
-            gbTCPSet.TabIndex = 1;
-            gbTCPSet.TabStop = false;
+            gbTcpSet.Controls.Add(cbTcpIp);
+            gbTcpSet.Controls.Add(btnTcpListen);
+            gbTcpSet.Controls.Add(ledTcpOn);
+            gbTcpSet.Controls.Add(btnTcpConnect);
+            gbTcpSet.Controls.Add(tbTcpPort);
+            gbTcpSet.Controls.Add(label3);
+            gbTcpSet.Enabled = false;
+            gbTcpSet.Location = new Point(498, 16);
+            gbTcpSet.Name = "gbTcpSet";
+            gbTcpSet.Size = new Size(251, 94);
+            gbTcpSet.TabIndex = 1;
+            gbTcpSet.TabStop = false;
             // 
             // cbTcpIp
             // 
@@ -300,14 +300,15 @@
             cbTcpIp.TabIndex = 10;
             cbTcpIp.Text = "0.0.0.0";
             // 
-            // button8
+            // btnTcpListen
             // 
-            button8.Location = new Point(163, 60);
-            button8.Name = "button8";
-            button8.Size = new Size(85, 23);
-            button8.TabIndex = 10;
-            button8.Text = "Listen";
-            button8.UseVisualStyleBackColor = true;
+            btnTcpListen.Location = new Point(163, 60);
+            btnTcpListen.Name = "btnTcpListen";
+            btnTcpListen.Size = new Size(85, 23);
+            btnTcpListen.TabIndex = 10;
+            btnTcpListen.Text = "Listen";
+            btnTcpListen.UseVisualStyleBackColor = true;
+            btnTcpListen.Click += btnTcpListen_Click;
             // 
             // ledTcpOn
             // 
@@ -318,14 +319,14 @@
             ledTcpOn.Size = new Size(18, 17);
             ledTcpOn.TabIndex = 9;
             // 
-            // button4
+            // btnTcpConnect
             // 
-            button4.Location = new Point(163, 31);
-            button4.Name = "button4";
-            button4.Size = new Size(85, 23);
-            button4.TabIndex = 7;
-            button4.Text = "Connect";
-            button4.UseVisualStyleBackColor = true;
+            btnTcpConnect.Location = new Point(163, 31);
+            btnTcpConnect.Name = "btnTcpConnect";
+            btnTcpConnect.Size = new Size(85, 23);
+            btnTcpConnect.TabIndex = 7;
+            btnTcpConnect.Text = "Connect";
+            btnTcpConnect.UseVisualStyleBackColor = true;
             // 
             // tbTcpPort
             // 
@@ -345,16 +346,16 @@
             label3.TabIndex = 8;
             label3.Text = "Port";
             // 
-            // btnTCPSet
+            // btnTcpSet
             // 
-            btnTCPSet.AutoSize = true;
-            btnTCPSet.Location = new Point(506, 2);
-            btnTCPSet.Name = "btnTCPSet";
-            btnTCPSet.Size = new Size(46, 19);
-            btnTCPSet.TabIndex = 10;
-            btnTCPSet.Text = "TCP";
-            btnTCPSet.UseVisualStyleBackColor = true;
-            btnTCPSet.CheckedChanged += btnTCPSet_CheckedChanged;
+            btnTcpSet.AutoSize = true;
+            btnTcpSet.Location = new Point(506, 2);
+            btnTcpSet.Name = "btnTcpSet";
+            btnTcpSet.Size = new Size(46, 19);
+            btnTcpSet.TabIndex = 10;
+            btnTcpSet.Text = "TCP";
+            btnTcpSet.UseVisualStyleBackColor = true;
+            btnTcpSet.CheckedChanged += btnTcpSet_CheckedChanged;
             // 
             // groupBox4
             // 
@@ -366,8 +367,8 @@
             groupBox4.Controls.Add(nEvery);
             groupBox4.Controls.Add(rbAutoEvery);
             groupBox4.Controls.Add(rbAutoReceived);
-            groupBox4.Controls.Add(cbAutoSend);
-            groupBox4.Controls.Add(cbAscii);
+            groupBox4.Controls.Add(chkAutoSend);
+            groupBox4.Controls.Add(chkSendAscii);
             groupBox4.Location = new Point(17, 112);
             groupBox4.Name = "groupBox4";
             groupBox4.Size = new Size(732, 149);
@@ -443,7 +444,7 @@
             rbAutoEvery.TabStop = true;
             rbAutoEvery.Text = "Every(sec)";
             rbAutoEvery.UseVisualStyleBackColor = true;
-            rbAutoEvery.CheckedChanged += AutoSend_CheckedChanged;
+            rbAutoEvery.CheckedChanged += chkAutoSend_CheckedChanged;
             // 
             // rbAutoReceived
             // 
@@ -457,31 +458,31 @@
             rbAutoReceived.Text = "Received";
             rbAutoReceived.UseVisualStyleBackColor = true;
             // 
-            // cbAutoSend
+            // chkAutoSend
             // 
-            cbAutoSend.AutoSize = true;
-            cbAutoSend.Location = new Point(99, 23);
-            cbAutoSend.Name = "cbAutoSend";
-            cbAutoSend.Size = new Size(83, 19);
-            cbAutoSend.TabIndex = 1;
-            cbAutoSend.Text = "Auto Send";
-            cbAutoSend.UseVisualStyleBackColor = true;
-            cbAutoSend.CheckedChanged += AutoSend_CheckedChanged;
+            chkAutoSend.AutoSize = true;
+            chkAutoSend.Location = new Point(99, 23);
+            chkAutoSend.Name = "chkAutoSend";
+            chkAutoSend.Size = new Size(83, 19);
+            chkAutoSend.TabIndex = 1;
+            chkAutoSend.Text = "Auto Send";
+            chkAutoSend.UseVisualStyleBackColor = true;
+            chkAutoSend.CheckedChanged += chkAutoSend_CheckedChanged;
             // 
-            // cbAscii
+            // chkSendAscii
             // 
-            cbAscii.AutoSize = true;
-            cbAscii.Location = new Point(9, 23);
-            cbAscii.Name = "cbAscii";
-            cbAscii.Size = new Size(51, 19);
-            cbAscii.TabIndex = 0;
-            cbAscii.Text = "Ascii";
-            cbAscii.UseVisualStyleBackColor = true;
-            cbAscii.CheckedChanged += cbAscii_CheckedChanged;
+            chkSendAscii.AutoSize = true;
+            chkSendAscii.Location = new Point(9, 23);
+            chkSendAscii.Name = "chkSendAscii";
+            chkSendAscii.Size = new Size(51, 19);
+            chkSendAscii.TabIndex = 0;
+            chkSendAscii.Text = "Ascii";
+            chkSendAscii.UseVisualStyleBackColor = true;
+            chkSendAscii.CheckedChanged += chkSendAscii_CheckedChanged;
             // 
             // groupBox5
             // 
-            groupBox5.Controls.Add(richTextBox1);
+            groupBox5.Controls.Add(rtbLog);
             groupBox5.Controls.Add(panel3);
             groupBox5.Controls.Add(panel2);
             groupBox5.Controls.Add(panel1);
@@ -492,24 +493,24 @@
             groupBox5.TabStop = false;
             groupBox5.Text = "Data Communication";
             // 
-            // richTextBox1
+            // rtbLog
             // 
-            richTextBox1.Location = new Point(6, 96);
-            richTextBox1.Name = "richTextBox1";
-            richTextBox1.ReadOnly = true;
-            richTextBox1.Size = new Size(720, 236);
-            richTextBox1.TabIndex = 2;
-            richTextBox1.Text = "";
+            rtbLog.Location = new Point(6, 96);
+            rtbLog.Name = "rtbLog";
+            rtbLog.ReadOnly = true;
+            rtbLog.Size = new Size(720, 236);
+            rtbLog.TabIndex = 2;
+            rtbLog.Text = "";
             // 
             // panel3
             // 
             panel3.BorderStyle = BorderStyle.FixedSingle;
             panel3.Controls.Add(button7);
             panel3.Controls.Add(checkBox11);
-            panel3.Controls.Add(checkBox10);
-            panel3.Controls.Add(checkBox9);
-            panel3.Controls.Add(checkBox8);
-            panel3.Controls.Add(checkBox7);
+            panel3.Controls.Add(chkTxRxTag);
+            panel3.Controls.Add(chkTimeTag);
+            panel3.Controls.Add(chkLogAscii);
+            panel3.Controls.Add(chkPause);
             panel3.Location = new Point(110, 68);
             panel3.Name = "panel3";
             panel3.Size = new Size(616, 25);
@@ -534,47 +535,47 @@
             checkBox11.Text = "Save Log";
             checkBox11.UseVisualStyleBackColor = true;
             // 
-            // checkBox10
+            // chkTxRxTag
             // 
-            checkBox10.AutoSize = true;
-            checkBox10.Checked = true;
-            checkBox10.CheckState = CheckState.Checked;
-            checkBox10.Location = new Point(289, 3);
-            checkBox10.Name = "checkBox10";
-            checkBox10.Size = new Size(81, 19);
-            checkBox10.TabIndex = 18;
-            checkBox10.Text = "TX/RX Tag";
-            checkBox10.UseVisualStyleBackColor = true;
+            chkTxRxTag.AutoSize = true;
+            chkTxRxTag.Checked = true;
+            chkTxRxTag.CheckState = CheckState.Checked;
+            chkTxRxTag.Location = new Point(289, 3);
+            chkTxRxTag.Name = "chkTxRxTag";
+            chkTxRxTag.Size = new Size(81, 19);
+            chkTxRxTag.TabIndex = 18;
+            chkTxRxTag.Text = "TX/RX Tag";
+            chkTxRxTag.UseVisualStyleBackColor = true;
             // 
-            // checkBox9
+            // chkTimeTag
             // 
-            checkBox9.AutoSize = true;
-            checkBox9.Location = new Point(179, 3);
-            checkBox9.Name = "checkBox9";
-            checkBox9.Size = new Size(75, 19);
-            checkBox9.TabIndex = 17;
-            checkBox9.Text = "Time Tag";
-            checkBox9.UseVisualStyleBackColor = true;
+            chkTimeTag.AutoSize = true;
+            chkTimeTag.Location = new Point(179, 3);
+            chkTimeTag.Name = "chkTimeTag";
+            chkTimeTag.Size = new Size(75, 19);
+            chkTimeTag.TabIndex = 17;
+            chkTimeTag.Text = "Time Tag";
+            chkTimeTag.UseVisualStyleBackColor = true;
             // 
-            // checkBox8
+            // chkLogAscii
             // 
-            checkBox8.AutoSize = true;
-            checkBox8.Location = new Point(94, 3);
-            checkBox8.Name = "checkBox8";
-            checkBox8.Size = new Size(51, 19);
-            checkBox8.TabIndex = 16;
-            checkBox8.Text = "Ascii";
-            checkBox8.UseVisualStyleBackColor = true;
+            chkLogAscii.AutoSize = true;
+            chkLogAscii.Location = new Point(94, 3);
+            chkLogAscii.Name = "chkLogAscii";
+            chkLogAscii.Size = new Size(51, 19);
+            chkLogAscii.TabIndex = 16;
+            chkLogAscii.Text = "Ascii";
+            chkLogAscii.UseVisualStyleBackColor = true;
             // 
-            // checkBox7
+            // chkPause
             // 
-            checkBox7.AutoSize = true;
-            checkBox7.Location = new Point(16, 3);
-            checkBox7.Name = "checkBox7";
-            checkBox7.Size = new Size(57, 19);
-            checkBox7.TabIndex = 15;
-            checkBox7.Text = "Pause";
-            checkBox7.UseVisualStyleBackColor = true;
+            chkPause.AutoSize = true;
+            chkPause.Location = new Point(16, 3);
+            chkPause.Name = "chkPause";
+            chkPause.Size = new Size(57, 19);
+            chkPause.TabIndex = 15;
+            chkPause.Text = "Pause";
+            chkPause.UseVisualStyleBackColor = true;
             // 
             // panel2
             // 
@@ -728,13 +729,13 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(764, 611);
-            Controls.Add(btnTCPSet);
-            Controls.Add(btnUDPSet);
+            Controls.Add(btnTcpSet);
+            Controls.Add(btnUdpSet);
             Controls.Add(groupBox5);
             Controls.Add(groupBox4);
             Controls.Add(btnSerialSet);
-            Controls.Add(gbTCPSet);
-            Controls.Add(gbUDPSet);
+            Controls.Add(gbTcpSet);
+            Controls.Add(gbUdpSet);
             Controls.Add(gbSerialSet);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -742,10 +743,10 @@
             Text = "Serial / Netowork Terminal";
             FormClosing += Form1_FormClosing;
             gbSerialSet.ResumeLayout(false);
-            gbUDPSet.ResumeLayout(false);
-            gbUDPSet.PerformLayout();
-            gbTCPSet.ResumeLayout(false);
-            gbTCPSet.PerformLayout();
+            gbUdpSet.ResumeLayout(false);
+            gbUdpSet.PerformLayout();
+            gbTcpSet.ResumeLayout(false);
+            gbTcpSet.PerformLayout();
             groupBox4.ResumeLayout(false);
             groupBox4.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nEvery).EndInit();
@@ -767,30 +768,30 @@
         #endregion
 
         private GroupBox gbSerialSet;
-        private GroupBox gbUDPSet;
-        private GroupBox gbTCPSet;
+        private GroupBox gbUdpSet;
+        private GroupBox gbTcpSet;
         private GroupBox groupBox4;
         private GroupBox groupBox5;
         private Button btnSerialSetting;
         private Button btnSerialOpen;
         private ComboBox cbBaudRate;
         private ComboBox cbPort;
-        private Button btnUDPConnect;
+        private Button btnUdpConnect;
         private TextBox tbUdpRxPort;
         private TextBox tbUdpTxPort;
         private Label label2;
         private Label label1;
         private RadioButton btnSerialSet;
-        private RadioButton btnUDPSet;
-        private RadioButton btnTCPSet;
-        private Button button4;
+        private RadioButton btnUdpSet;
+        private RadioButton btnTcpSet;
+        private Button btnTcpConnect;
         private TextBox tbTcpPort;
         private Label label3;
         private NumericUpDown nEvery;
         private RadioButton rbAutoEvery;
         private RadioButton rbAutoReceived;
-        private CheckBox cbAutoSend;
-        private CheckBox cbAscii;
+        private CheckBox chkAutoSend;
+        private CheckBox chkSendAscii;
         private CheckBox chkAppendCrLf;
         private Label label4;
         private Button btnSend;
@@ -818,13 +819,13 @@
         private FlowLayoutPanel ledUdpOn;
         private FlowLayoutPanel ledTcpOn;
         private CheckBox checkBox11;
-        private CheckBox checkBox10;
-        private CheckBox checkBox9;
-        private CheckBox checkBox8;
-        private CheckBox checkBox7;
-        private RichTextBox richTextBox1;
+        private CheckBox chkTxRxTag;
+        private CheckBox chkTimeTag;
+        private CheckBox chkLogAscii;
+        private CheckBox chkPause;
+        private RichTextBox rtbLog;
         private Button button7;
-        private Button button8;
+        private Button btnTcpListen;
         private CustomIpBox cbUdpIp;
         private CustomIpBox cbTcpIp;
     }
