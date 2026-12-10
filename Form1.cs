@@ -25,8 +25,10 @@ namespace MyDtool
         private int _tcpPort = 20000;
         private TcpListener _tcpServer;
         private readonly object _tcpLock = new object();
-        private readonly List<TcpClient> _tcpClients = new List<TcpClient>();
+        private readonly List<TcpClient> _tcpServerClients = new List<TcpClient>();
+        private TcpClient _tcpClient;
         private volatile bool _isTcpListening;
+        private volatile bool _isTcpConnected;
 
         private System.Windows.Forms.Timer _txLedTimer = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer _rxLedTimer = new System.Windows.Forms.Timer();
@@ -68,6 +70,7 @@ namespace MyDtool
             cbPort.SelectedIndexChanged -= cbPort_SelectedIndexChanged;
             cbPort.Items.Clear();
             cbPort.Items.Add("Refresh");
+            //windows에서 사용 가능한 시리얼 포트 이름을 가져와 콤보박스에 추가
             cbPort.Items.AddRange(SerialPort.GetPortNames());
             cbPort.SelectedIndex = cbPort.Items.Count > 1 ? 1 : 0;
             cbPort.SelectedIndexChanged += cbPort_SelectedIndexChanged;
@@ -141,14 +144,20 @@ namespace MyDtool
 
         private void btnTcpSet_CheckedChanged(object sender, EventArgs e)
         {
-            if (!btnTcpSet.Checked && _isTcpListening)
+            if (!btnTcpSet.Checked)
             {
-                CloseTcpServer();
+                if (_isTcpListening)
+                {
+                    CloseTcpServer();
+                }
+                if (_isTcpConnected)
+                {
+                    CloseTcpClient(_tcpClient);
+                }
             }
 
             gbTcpSet.Enabled = btnTcpSet.Checked;
             ledTcpOn.BackColor = btnTcpSet.Checked ? Color.Red : Color.Gray;
-
         }
 
         private void CloseTcpServer()
@@ -163,8 +172,8 @@ namespace MyDtool
             List<TcpClient> clientsToClose;
             lock (_tcpLock)
             {
-                clientsToClose = new List<TcpClient>(_tcpClients);
-                _tcpClients.Clear();
+                clientsToClose = new List<TcpClient>(_tcpServerClients);
+                _tcpServerClients.Clear();
             }
 
             foreach (TcpClient client in clientsToClose)
@@ -188,9 +197,17 @@ namespace MyDtool
         {
             if (client == null) return;
 
-            lock (_tcpLock)
+            if (client == _tcpClient)
             {
-                _tcpClients.Remove(client);
+                _isTcpConnected = false;
+                _tcpClient = null;
+            }
+            else
+            {
+                lock (_tcpLock)
+                {
+                    _tcpServerClients.Remove(client);
+                }
             }
 
             try
@@ -214,17 +231,31 @@ namespace MyDtool
                 return;
             }
 
+            if (_isTcpConnected)
+            {
+                ledTcpOn.BackColor = Color.Green;
+                SetTxRxLabelColor(true);
+                btnTcpConnect.Text = "Close";
+                cbTcpIp.Enabled = false;
+                tbTcpPort.Enabled = false;
+                return;
+            }
+
+            btnTcpConnect.Text = "Connect";
+            cbTcpIp.Enabled = true;
+
             if (!_isTcpListening)
             {
                 ledTcpOn.BackColor = btnTcpSet.Checked ? Color.Red : Color.Gray;
                 SetTxRxLabelColor(false);
+                tbTcpPort.Enabled = true;
                 return;
             }
 
             bool hasClient;
             lock (_tcpLock)
             {
-                hasClient = _tcpClients.Count > 0;
+                hasClient = _tcpServerClients.Count > 0;
             }
 
             ledTcpOn.BackColor = hasClient ? Color.Green : Color.Yellow;
@@ -277,8 +308,9 @@ namespace MyDtool
 
         private void btnSerialSetting_Click(object sender, EventArgs e)
         {
+            //초기 세팅값으로 객체 생성
             SerialSettingForm serialSettingForm = new SerialSettingForm(_serialPort.DataBits, _serialPort.Parity, _serialPort.StopBits);
-
+            // 세팅 서브폼 호출 서브폼 세팅값 메인으로 전달
             if (serialSettingForm.ShowDialog() == DialogResult.OK)
             {
                 //OK를 눌렀다면 서브폼의 설정값을 _serialPort에 반영
@@ -301,6 +333,7 @@ namespace MyDtool
             _serialPort.Dispose();
             CloseUdp();
             CloseTcpServer();
+            CloseTcpClient(_tcpClient);
         }
 
         private void btnUdpConnect_Click(object sender, EventArgs e)
@@ -485,7 +518,17 @@ namespace MyDtool
 
         private void SendData()
         {
-            if (_udpTxClient == null)// || 통신 연결확인)
+            bool isSerialConnected = _serialPort != null && _serialPort.IsOpen;
+            bool isUdpConnected = _udpTxClient != null;
+            List<TcpClient> tcpClientsSnapshot;
+            lock (_tcpLock)
+            {
+                tcpClientsSnapshot = new List<TcpClient>(_tcpServerClients);
+            }
+            bool isTcpClientConnected = _isTcpConnected && _tcpClient != null && _tcpClient.Connected;
+            bool isTcpConnected = tcpClientsSnapshot.Count > 0 || isTcpClientConnected;
+
+            if (!isSerialConnected && !isUdpConnected && !isTcpConnected)
             {
                 _autoSendTimer.Stop();
                 MessageBox.Show("통신 연결 확인");
@@ -505,6 +548,7 @@ namespace MyDtool
                     text += "\0";
                     sendByte = _commEncoding.GetBytes(text);
                 }
+                //hex 출력 선택시 공백 제거 후 2자리씩 잘라서 byte배열로 변환
                 else
                 {
                     string hex = text.Replace(" ", "");
@@ -519,7 +563,43 @@ namespace MyDtool
                 //실제 send log부분 출력
                 if (sendByte.Length > 0)
                 {
-                    _udpTxClient.Send(sendByte, sendByte.Length);
+                    if (_serialPort != null && _serialPort.IsOpen)
+                    {
+                        _serialPort.Write(sendByte, 0, sendByte.Length);
+                    }
+                    if (_udpTxClient != null)
+                    {
+                        _udpTxClient.Send(sendByte, sendByte.Length);
+                    }
+                    if (isTcpConnected)
+                    {
+                        foreach (TcpClient client in tcpClientsSnapshot)
+                        {
+                            try
+                            {
+                                if (client.Connected)
+                                {
+                                    client.GetStream().Write(sendByte, 0, sendByte.Length);
+                                }
+                            }
+                            catch (Exception ex) when (ex is IOException || ex is SocketException || ex is ObjectDisposedException || ex is InvalidOperationException)
+                            {
+                                CloseTcpClient(client);
+                            }
+                        }
+
+                        if (isTcpClientConnected)
+                        {
+                            try
+                            {
+                                _tcpClient.GetStream().Write(sendByte, 0, sendByte.Length);
+                            }
+                            catch (Exception ex) when (ex is IOException || ex is SocketException || ex is ObjectDisposedException || ex is InvalidOperationException)
+                            {
+                                CloseTcpClient(_tcpClient);
+                            }
+                        }
+                    }
                     ProcessSentData(sendByte, sendByte.Length);
                 }
 
@@ -531,7 +611,8 @@ namespace MyDtool
             }
             catch (Exception ex)
             {
-                MessageBox.Show("UDP 송신 오류: " + ex.Message);
+                _autoSendTimer.Stop();
+                MessageBox.Show("송신 오류: " + ex.Message);
             }
         }
 
@@ -606,6 +687,11 @@ namespace MyDtool
                 return;
             }
 
+            if (_isTcpConnected)
+            {
+                CloseTcpClient(_tcpClient);
+            }
+
             int port;
             if (!int.TryParse(tbTcpPort.Text, out port) || port < 1 || port > 65535)
             {
@@ -623,6 +709,7 @@ namespace MyDtool
                 _isTcpListening = true;
                 ledTcpOn.BackColor = Color.Yellow;
                 btnTcpListen.Text = "Listen Stop";
+                tbTcpPort.Enabled = false;
 
                 StartTcpAccept(server);
             }
@@ -656,7 +743,7 @@ namespace MyDtool
 
                 lock (_tcpLock)
                 {
-                    _tcpClients.Add(client);
+                    _tcpServerClients.Add(client);
                 }
 
                 UpdateTcpConnectionUi();
@@ -687,7 +774,9 @@ namespace MyDtool
                 try
                 {
                     int read = stream.EndRead(ar);
-                    if (read <= 0 || !_isTcpListening || _tcpServer != server)
+                    bool isActive = server != null ? (_isTcpListening && _tcpServer == server) : (_isTcpConnected && _tcpClient == client);
+
+                    if (read <= 0 || !isActive)
                     {
                         CloseTcpClient(client);
                         return;
@@ -712,6 +801,59 @@ namespace MyDtool
                     CloseTcpClient(client);
                 }
             }, null);
+        }
+
+        private async void btnTcpConnect_Click(object sender, EventArgs e)
+        {
+            if (_isTcpConnected)
+            {
+                CloseTcpClient(_tcpClient);
+                return;
+            }
+
+            if (_isTcpListening)
+            {
+                CloseTcpServer();
+            }
+
+            if (!IPAddress.TryParse(cbTcpIp.Text, out IPAddress serverAddress) || serverAddress.Equals(IPAddress.Any))
+            {
+                MessageBox.Show("유효한 서버 IP 주소를 입력하세요.");
+                return;
+            }
+
+            if (!int.TryParse(tbTcpPort.Text, out int port) || port < 1 || port > 65535)
+            {
+                MessageBox.Show("TCP 포트는 1~65535 사이의 숫자여야 합니다.");
+                return;
+            }
+
+            TcpClient client = new TcpClient();
+            try
+            {
+                btnTcpConnect.Enabled = false;
+                await client.ConnectAsync(serverAddress, port);
+
+                _tcpClient = client;
+                _isTcpConnected = true;
+                UpdateTcpConnectionUi();
+
+                NetworkStream stream = _tcpClient.GetStream();
+                byte[] buffer = new byte[4096];
+                StartTcpRead(null, _tcpClient, stream, buffer);
+            }
+            catch (Exception ex)
+            {
+                client.Close();
+                _tcpClient = null;
+                _isTcpConnected = false;
+                UpdateTcpConnectionUi();
+                MessageBox.Show("TCP Client 연결 오류: " + ex.Message);
+            }
+            finally
+            {
+                btnTcpConnect.Enabled = true;
+            }
         }
     }
 }

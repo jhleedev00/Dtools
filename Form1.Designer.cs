@@ -57,7 +57,7 @@
             chkAppendCrLf = new CheckBox();
             label4 = new Label();
             btnSend = new Button();
-            button5 = new Button();
+            btnSendTextBoxClear = new Button();
             tbSend = new TextBox();
             nEvery = new NumericUpDown();
             rbAutoEvery = new RadioButton();
@@ -67,7 +67,7 @@
             groupBox5 = new GroupBox();
             rtbLog = new RichTextBox();
             panel3 = new Panel();
-            button7 = new Button();
+            btnLogClear = new Button();
             checkBox11 = new CheckBox();
             chkTxRxTag = new CheckBox();
             chkTimeTag = new CheckBox();
@@ -327,6 +327,7 @@
             btnTcpConnect.TabIndex = 7;
             btnTcpConnect.Text = "Connect";
             btnTcpConnect.UseVisualStyleBackColor = true;
+            btnTcpConnect.Click += btnTcpConnect_Click;
             // 
             // tbTcpPort
             // 
@@ -362,7 +363,7 @@
             groupBox4.Controls.Add(chkAppendCrLf);
             groupBox4.Controls.Add(label4);
             groupBox4.Controls.Add(btnSend);
-            groupBox4.Controls.Add(button5);
+            groupBox4.Controls.Add(btnSendTextBoxClear);
             groupBox4.Controls.Add(tbSend);
             groupBox4.Controls.Add(nEvery);
             groupBox4.Controls.Add(rbAutoEvery);
@@ -406,14 +407,14 @@
             btnSend.UseVisualStyleBackColor = true;
             btnSend.Click += btnSend_Click;
             // 
-            // button5
+            // btnSendTextBoxClear
             // 
-            button5.Location = new Point(665, 19);
-            button5.Name = "button5";
-            button5.Size = new Size(61, 23);
-            button5.TabIndex = 6;
-            button5.Text = "Clear";
-            button5.UseVisualStyleBackColor = true;
+            btnSendTextBoxClear.Location = new Point(665, 19);
+            btnSendTextBoxClear.Name = "btnSendTextBoxClear";
+            btnSendTextBoxClear.Size = new Size(61, 23);
+            btnSendTextBoxClear.TabIndex = 6;
+            btnSendTextBoxClear.Text = "Clear";
+            btnSendTextBoxClear.UseVisualStyleBackColor = true;
             // 
             // tbSend
             // 
@@ -505,7 +506,7 @@
             // panel3
             // 
             panel3.BorderStyle = BorderStyle.FixedSingle;
-            panel3.Controls.Add(button7);
+            panel3.Controls.Add(btnLogClear);
             panel3.Controls.Add(checkBox11);
             panel3.Controls.Add(chkTxRxTag);
             panel3.Controls.Add(chkTimeTag);
@@ -516,14 +517,14 @@
             panel3.Size = new Size(616, 25);
             panel3.TabIndex = 0;
             // 
-            // button7
+            // btnLogClear
             // 
-            button7.Location = new Point(554, 0);
-            button7.Name = "button7";
-            button7.Size = new Size(61, 23);
-            button7.TabIndex = 20;
-            button7.Text = "Clear";
-            button7.UseVisualStyleBackColor = true;
+            btnLogClear.Location = new Point(554, 0);
+            btnLogClear.Name = "btnLogClear";
+            btnLogClear.Size = new Size(61, 23);
+            btnLogClear.TabIndex = 20;
+            btnLogClear.Text = "Clear";
+            btnLogClear.UseVisualStyleBackColor = true;
             // 
             // checkBox11
             // 
@@ -795,7 +796,7 @@
         private CheckBox chkAppendCrLf;
         private Label label4;
         private Button btnSend;
-        private Button button5;
+        private Button btnSendTextBoxClear;
         private TextBox tbSend;
         private ContextMenuStrip contextMenuStrip1;
         private Panel panel2;
@@ -824,7 +825,7 @@
         private CheckBox chkLogAscii;
         private CheckBox chkPause;
         private RichTextBox rtbLog;
-        private Button button7;
+        private Button btnLogClear;
         private Button btnTcpListen;
         private CustomIpBox cbUdpIp;
         private CustomIpBox cbTcpIp;
