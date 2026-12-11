@@ -29,6 +29,7 @@ namespace MyDtool
         private TcpClient _tcpClient;
         private volatile bool _isTcpListening;
         private volatile bool _isTcpConnected;
+        private CancellationTokenSource _tcpConnectCts;
 
         private System.Windows.Forms.Timer _txLedTimer = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer _rxLedTimer = new System.Windows.Forms.Timer();
@@ -41,7 +42,9 @@ namespace MyDtool
         {
             InitializeComponent();
 
+#if !NETFRAMEWORK
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+#endif
             _commEncoding = Encoding.GetEncoding(949);
 
             RefreshPortList();
@@ -150,9 +153,11 @@ namespace MyDtool
                 {
                     CloseTcpServer();
                 }
-                if (_isTcpConnected)
+                CloseCurrentTcpClient();
+
+                if(_tcpConnectCts != null)
                 {
-                    CloseTcpClient(_tcpClient);
+                    _tcpConnectCts.Cancel();
                 }
             }
 
@@ -193,22 +198,36 @@ namespace MyDtool
             tbTcpPort.Enabled = true;
         }
 
+        private void CloseCurrentTcpClient()
+        {
+            TcpClient clientToClose;
+            lock (_tcpLock)
+            {
+                clientToClose = _tcpClient;
+            }
+            CloseTcpClient(clientToClose);
+        }
+
         private void CloseTcpClient(TcpClient client)
         {
             if (client == null) return;
 
-            if (client == _tcpClient)
+            bool removed;
+            lock (_tcpLock)
             {
-                _isTcpConnected = false;
-                _tcpClient = null;
-            }
-            else
-            {
-                lock (_tcpLock)
+                if (client == _tcpClient)
                 {
-                    _tcpServerClients.Remove(client);
+                    _isTcpConnected = false;
+                    _tcpClient = null;
+                    removed = true;
+                }
+                else
+                {
+                    removed = _tcpServerClients.Remove(client);
                 }
             }
+
+            if (!removed) return;
 
             try
             {
@@ -231,7 +250,15 @@ namespace MyDtool
                 return;
             }
 
-            if (_isTcpConnected)
+            bool isTcpConnected;
+            bool hasClient;
+            lock (_tcpLock)
+            {
+                isTcpConnected = _isTcpConnected;
+                hasClient = _tcpServerClients.Count > 0;
+            }
+
+            if (isTcpConnected)
             {
                 ledTcpOn.BackColor = Color.Green;
                 SetTxRxLabelColor(true);
@@ -250,12 +277,6 @@ namespace MyDtool
                 SetTxRxLabelColor(false);
                 tbTcpPort.Enabled = true;
                 return;
-            }
-
-            bool hasClient;
-            lock (_tcpLock)
-            {
-                hasClient = _tcpServerClients.Count > 0;
             }
 
             ledTcpOn.BackColor = hasClient ? Color.Green : Color.Yellow;
@@ -322,6 +343,10 @@ namespace MyDtool
 
         private void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if(_tcpConnectCts != null)
+            {
+                _tcpConnectCts.Cancel();
+            }
             _txLedTimer.Stop();
             _txLedTimer.Dispose();
             _rxLedTimer.Stop();
@@ -333,7 +358,7 @@ namespace MyDtool
             _serialPort.Dispose();
             CloseUdp();
             CloseTcpServer();
-            CloseTcpClient(_tcpClient);
+            CloseCurrentTcpClient();
         }
 
         private void btnUdpConnect_Click(object sender, EventArgs e)
@@ -521,12 +546,16 @@ namespace MyDtool
             bool isSerialConnected = _serialPort != null && _serialPort.IsOpen;
             bool isUdpConnected = _udpTxClient != null;
             List<TcpClient> tcpClientsSnapshot;
+            TcpClient tcpClientSnapshot = null;
             lock (_tcpLock)
             {
                 tcpClientsSnapshot = new List<TcpClient>(_tcpServerClients);
+                if (_isTcpConnected && _tcpClient != null && _tcpClient.Connected)
+                {
+                    tcpClientSnapshot = _tcpClient;
+                }
             }
-            bool isTcpClientConnected = _isTcpConnected && _tcpClient != null && _tcpClient.Connected;
-            bool isTcpConnected = tcpClientsSnapshot.Count > 0 || isTcpClientConnected;
+            bool isTcpConnected = tcpClientsSnapshot.Count > 0 || tcpClientSnapshot != null;
 
             if (!isSerialConnected && !isUdpConnected && !isTcpConnected)
             {
@@ -588,15 +617,15 @@ namespace MyDtool
                             }
                         }
 
-                        if (isTcpClientConnected)
+                        if (tcpClientSnapshot != null)
                         {
                             try
                             {
-                                _tcpClient.GetStream().Write(sendByte, 0, sendByte.Length);
+                                tcpClientSnapshot.GetStream().Write(sendByte, 0, sendByte.Length);
                             }
                             catch (Exception ex) when (ex is IOException || ex is SocketException || ex is ObjectDisposedException || ex is InvalidOperationException)
                             {
-                                CloseTcpClient(_tcpClient);
+                                CloseTcpClient(tcpClientSnapshot);
                             }
                         }
                     }
@@ -687,10 +716,7 @@ namespace MyDtool
                 return;
             }
 
-            if (_isTcpConnected)
-            {
-                CloseTcpClient(_tcpClient);
-            }
+            CloseCurrentTcpClient();
 
             int port;
             if (!int.TryParse(tbTcpPort.Text, out port) || port < 1 || port > 65535)
@@ -774,7 +800,18 @@ namespace MyDtool
                 try
                 {
                     int read = stream.EndRead(ar);
-                    bool isActive = server != null ? (_isTcpListening && _tcpServer == server) : (_isTcpConnected && _tcpClient == client);
+                    bool isActive;
+                    if (server != null)
+                    {
+                        isActive = _isTcpListening && _tcpServer == server;
+                    }
+                    else
+                    {
+                        lock (_tcpLock)
+                        {
+                            isActive = _isTcpConnected && _tcpClient == client;
+                        }
+                    }
 
                     if (read <= 0 || !isActive)
                     {
@@ -807,7 +844,7 @@ namespace MyDtool
         {
             if (_isTcpConnected)
             {
-                CloseTcpClient(_tcpClient);
+                CloseCurrentTcpClient();
                 return;
             }
 
@@ -827,26 +864,41 @@ namespace MyDtool
                 MessageBox.Show("TCP 포트는 1~65535 사이의 숫자여야 합니다.");
                 return;
             }
+            if (_tcpConnectCts != null)
+            {
+                _tcpConnectCts.Cancel();
+                _tcpConnectCts.Dispose();
+            }
+            _tcpConnectCts = new CancellationTokenSource();
 
             TcpClient client = new TcpClient();
             try
             {
                 btnTcpConnect.Enabled = false;
-                await client.ConnectAsync(serverAddress, port);
+                await client.ConnectAsync(serverAddress, port, _tcpConnectCts.Token);
 
-                _tcpClient = client;
-                _isTcpConnected = true;
+                lock (_tcpLock)
+                {
+                    _tcpClient = client;
+                    _isTcpConnected = true;
+                }
                 UpdateTcpConnectionUi();
 
-                NetworkStream stream = _tcpClient.GetStream();
+                NetworkStream stream = client.GetStream();
                 byte[] buffer = new byte[4096];
-                StartTcpRead(null, _tcpClient, stream, buffer);
+                StartTcpRead(null, client, stream, buffer);
             }
             catch (Exception ex)
             {
                 client.Close();
-                _tcpClient = null;
-                _isTcpConnected = false;
+                lock (_tcpLock)
+                {
+                    if (_tcpClient == client)
+                    {
+                        _tcpClient = null;
+                        _isTcpConnected = false;
+                    }
+                }
                 UpdateTcpConnectionUi();
                 MessageBox.Show("TCP Client 연결 오류: " + ex.Message);
             }
@@ -854,6 +906,16 @@ namespace MyDtool
             {
                 btnTcpConnect.Enabled = true;
             }
+        }
+
+        private void btnSendTextBoxClear_Click(object sender, EventArgs e)
+        {
+            tbSend.Clear();
+        }
+
+        private void btnLogClear_Click(object sender, EventArgs e)
+        {
+            rtbLog.Clear();
         }
     }
 }

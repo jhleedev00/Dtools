@@ -415,6 +415,7 @@
             btnSendTextBoxClear.TabIndex = 6;
             btnSendTextBoxClear.Text = "Clear";
             btnSendTextBoxClear.UseVisualStyleBackColor = true;
+            btnSendTextBoxClear.Click += btnSendTextBoxClear_Click;
             // 
             // tbSend
             // 
@@ -525,6 +526,7 @@
             btnLogClear.TabIndex = 20;
             btnLogClear.Text = "Clear";
             btnLogClear.UseVisualStyleBackColor = true;
+            btnLogClear.Click += btnLogClear_Click;
             // 
             // checkBox11
             // 
